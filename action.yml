@@ -1,0 +1,54 @@
+name: "dpdp-ready"
+description: "Scan your code for India DPDP Act, 2023 gaps and comment the result on pull requests."
+author: "dpdp-ready"
+branding:
+  icon: "shield"
+  color: "orange"
+inputs:
+  path:
+    description: "Folder to scan"
+    default: "."
+  fail-under:
+    description: "Fail the job if the readiness score is below this number (0 = never fail)"
+    default: "0"
+  comment:
+    description: "Post or update a comment on the pull request"
+    default: "true"
+  github-token:
+    description: "Token used to comment on the PR"
+    default: ${{ github.token }}
+outputs:
+  score:
+    description: "DPDP readiness score (0-100)"
+    value: ${{ steps.scan.outputs.score }}
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      run: pip install --quiet "${{ github.action_path }}"
+    - id: scan
+      shell: bash
+      run: |
+        set +e
+        dpdp-ready scan "${{ inputs.path }}" --no-color \
+          --json dpdp-report.json --html dpdp-report.html --markdown dpdp-report.md
+        score=$(python -c "import json;print(json.load(open('dpdp-report.json'))['score'])")
+        echo "score=$score" >> "$GITHUB_OUTPUT"
+        cat dpdp-report.md >> "$GITHUB_STEP_SUMMARY"
+    - if: inputs.comment == 'true' && github.event_name == 'pull_request'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR: ${{ github.event.pull_request.number }}
+        REPO: ${{ github.repository }}
+      run: python "${{ github.action_path }}/scripts/pr_comment.py" dpdp-report.md
+    - if: inputs.fail-under != '0'
+      shell: bash
+      run: |
+        if [ "${{ steps.scan.outputs.score }}" -lt "${{ inputs.fail-under }}" ]; then
+          echo "::error::DPDP readiness ${{ steps.scan.outputs.score }} is below ${{ inputs.fail-under }}"
+          exit 1
+        fi

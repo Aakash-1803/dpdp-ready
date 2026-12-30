@@ -105,3 +105,24 @@ def test_generate_notice_hindi(capsys):
     main(["generate", "notice", DEMO, "--lang", "hi", "--org", "QuickBite"])
     out = capsys.readouterr().out
     assert "गोपनीयता सूचना" in out and "आधार संख्या" in out
+
+
+def test_framework_parsers():
+    facts = scan(os.path.join(HERE, "fixtures", "frameworks"))
+    got = {(f.model, f.name, f.category) for f in facts.fields}
+    for exp in [("customers", "pan_number", "pan"), ("users", "aadhaar_number", "aadhaar"),
+                ("Patient", "bloodGroup", "health"), ("Rider", "UpiID", "upi"),
+                ("students", "dateOfBirth", "dob"), ("Member", "passportNumber", "passport")]:
+        assert exp in got, exp
+    assert not any(f.name == "plan_name" for f in facts.fields)
+    assert "children" in facts.signals  # guardianPhone
+
+
+def test_log_detection_ignores_words_in_strings():
+    from dpdp_ready.scanner import Facts, scan_logs
+    f = Facts(root=".")
+    scan_logs("a.js", ["logger.info('Connected to email server')",
+                       "console.log(JSON.stringify(sendEmailResultErrorList))",
+                       "logger.info(`Recipient ${recipient.email} expired`)",
+                       "print(f'otp for {user.phone}')"], f)
+    assert [h["line"] for h in f.log_hits] == [3, 4]

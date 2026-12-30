@@ -48,7 +48,16 @@ def run(facts):
             [f"{f.file}:{f.line}  {f.model}.{f.name}  ({f.label})" for f in exposed]))
 
     # 2. Plain-text passwords -> s.8(5)
-    if facts.password_fields:
+    if facts.password_fields and facts.hashers:
+        F.append(Finding(
+            "DPDP-SEC-02", "low", "Check that password columns hold only hashes",
+            "Section 8(5): reasonable security safeguards",
+            "A column is named 'password'. The project does use a password-hashing library, so this is "
+            "probably a hash, but the name hides that.",
+            "Confirm only hashes are stored and consider renaming the column to password_hash.",
+            catalog.PENALTY["security"],
+            [f"{f.file}:{f.line}  {f.model}.{f.name}" for f in facts.password_fields]))
+    elif facts.password_fields:
         F.append(Finding(
             "DPDP-SEC-02", "critical", "Password stored without a hash",
             "Section 8(5): reasonable security safeguards",

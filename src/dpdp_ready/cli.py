@@ -20,6 +20,8 @@ def _cmd_scan(a):
         open(a.html, "w", encoding="utf-8").write(report.to_html(facts, findings, sc))
         if a.json != "-":
             print(f"HTML report: {a.html}")
+    if a.markdown:
+        open(a.markdown, "w", encoding="utf-8").write(report.to_markdown(facts, findings, sc))
     if a.fail_under is not None and sc < a.fail_under:
         return 1
     return 0
@@ -51,6 +53,7 @@ def main(argv=None):
     s.add_argument("path", nargs="?", default=".")
     s.add_argument("--html", metavar="FILE", help="write an HTML report")
     s.add_argument("--json", metavar="FILE", help="write a JSON report ('-' for stdout)")
+    s.add_argument("--markdown", metavar="FILE", help="write a Markdown summary (for PR comments)")
     s.add_argument("--fail-under", type=int, metavar="SCORE", help="exit 1 if the score is below SCORE (for CI)")
     s.add_argument("--verbose", "-v", action="store_true", help="show all evidence")
     s.add_argument("--no-color", action="store_true")

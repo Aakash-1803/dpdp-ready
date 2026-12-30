@@ -15,7 +15,7 @@ CATEGORIES = {
     "voter_id":  ("Voter ID (EPIC)", "high", [("voter", "id"), ("epic", "no"), ("epic", "number")]),
     "driving":   ("Driving licence", "high", [("driving", "licence"), ("driving", "license"), ("dl", "number")]),
     "bank":      ("Bank account", "high", [("account", "number"), ("bank", "account"), ("acc", "no")]),
-    "card":      ("Payment card", "high", [("card", "number"), ("cvv",), ("card", "expiry")]),
+    "card":      ("Payment card", "high", [("card", "number"), ("cvv",), ("card", "expiry"), ("card", "exp")]),
     "upi":       ("UPI ID", "high", [("upi",), ("vpa",)]),
     "biometric": ("Biometric / face data", "high", [("fingerprint",), ("face", "embedding"), ("face", "id"), ("biometric",), ("selfie",), ("iris",)]),
     "health":    ("Health data", "high", [("blood", "group"), ("medical",), ("diagnosis",), ("prescription",), ("allergies",), ("disability",), ("health",)]),
@@ -104,6 +104,34 @@ SIGNALS = {
     "grievance": [("grievance",), ("dpo",), ("data", "protection", "officer"), ("grievance", "officer")],
     "access":    [("export", "data"), ("download", "data"), ("data", "export"), ("my", "data")],
     "breach":    [("breach",), ("incident", "response"), ("incident",)],
-    "children":  [("parent", "consent"), ("guardian",), ("is", "minor"), ("minor",), ("parental",), ("child",), ("children",), ("kid",), ("student", "age")],
+    "children":  [("parent", "consent"), ("parental", "consent"), ("guardian", "consent"), ("guardian", "name"),
+                  ("guardian", "phone"), ("is", "minor"), ("is", "child"), ("under", "18"), ("under", "13"),
+                  ("age", "gate"), ("age", "verification"), ("verify", "age"), ("child", "account"),
+                  ("kids", "mode"), ("coppa",)],
     "encryption": [("encrypt",), ("encrypted",), ("cipher",), ("ciphertext",), ("pgcrypto",), ("kms",), ("hash",), ("hashed",), ("bcrypt",), ("argon",), ("tokenized",), ("masked",)],
 }
+
+# Field tokens that mean "settings about X", not X itself (emailQuota, phoneVerified...).
+META_TOKENS = {"quota", "limit", "limits", "rate", "count", "settings", "setting", "config", "enabled",
+               "verified", "verification", "status", "type", "mode", "url", "template", "provider",
+               "transport", "domain", "domains", "reports", "report", "policy", "required", "format",
+               "gift", "method", "variant", "discount", "point", "label", "visible", "visibility",
+               "preference", "preferences", "notifications", "notification", "language", "locale",
+               "version", "length", "regex", "pattern", "field", "fields", "column", "key", "prefix",
+               "suffix", "placeholder", "hint", "error", "validation", "is", "has", "show", "allow",
+               "send", "sent", "request", "confirm", "changed", "updated", "subject", "body", "enable",
+               "by", "confirmation", "save", "draft"}
+ID_LINKED = {"email", "name", "phone", "address", "photo"}   # emailId / addressId are foreign keys
+
+# A bare "name" field is personal only on person-like models.
+PERSON_MODELS = {"user", "users", "customer", "customers", "account", "profile", "member", "recipient",
+                 "contact", "employee", "student", "patient", "person", "people", "partner", "driver",
+                 "rider", "lead", "applicant", "guest", "subscriber", "staff", "doctor", "owner", "signer",
+                 "invitee", "candidate", "buyer", "seller", "client", "passenger", "learner", "parent",
+                 "teacher", "volunteer", "attendee", "participant", "beneficiary", "nominee", "kyc"}
+NAME_QUALIFIERS = {"first", "last", "full", "middle", "given", "family", "user", "customer", "billing",
+                   "shipping", "contact", "recipient", "sender", "nick", "legal", "father", "mother",
+                   "guardian", "spouse", "holder", "account", "beneficiary", "nominee", "patient", "student",
+                   "employee", "driver", "owner", "signer"}
+PASSWORD_HASHERS = {"bcrypt", "bcryptjs", "argon2", "argon2-cffi", "passlib", "@node-rs/argon2",
+                    "@node-rs/bcrypt", "scrypt", "django", "devise", "pwdlib", "bcrypt-ts"}

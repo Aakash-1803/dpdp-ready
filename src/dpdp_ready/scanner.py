@@ -57,6 +57,7 @@ class Facts:
     third_parties: dict = field(default_factory=dict)   # label -> manifest file
     signals: dict = field(default_factory=dict)         # name -> (file, line)
     notice_has_indic: bool = False
+    hashers: set = field(default_factory=set)
     stack: set = field(default_factory=set)
 
 
@@ -74,10 +75,16 @@ def classify(fld: Field):
             if not has_seq(ftoks, pat):
                 continue
             excl = catalog.NOT_PERSONAL.get(pat, set())
-            if set(ftoks) & excl:
+            rest = set(ftoks) - set(pat)
+            meta = catalog.META_TOKENS - ({"url", "key", "path"} if cat in ("photo", "biometric") else set())
+            if set(ftoks) & excl or rest & meta:
                 continue
-            if pat == ("name",) and ftoks == ["name"] and mtoks & excl:
+            if cat in catalog.ID_LINKED and ftoks[-1] in ("id", "ids") and ftoks != ["id"]:
                 continue
+            if cat == "name":
+                if pat == ("name",) and not (rest & catalog.NAME_QUALIFIERS):
+                    if rest or not (mtoks & catalog.PERSON_MODELS):
+                        continue
             if pat in (("ip",), ("lat",), ("lng",), ("geo",), ("pan",), ("upi",), ("age",), ("zip",), ("sex",)) and len(ftoks) > 3:
                 continue
             fld.category, fld.label, fld.sensitivity = cat, label, sens
@@ -93,15 +100,53 @@ SQL_COL = re.compile(r"^\s*[`\"\[]?([A-Za-z_]\w*)[`\"\]]?\s+([A-Za-z]+)")
 SQL_KEYWORDS = {"primary", "foreign", "constraint", "unique", "key", "index", "check", "create", "references"}
 PRISMA_MODEL = re.compile(r"^\s*model\s+(\w+)\s*\{")
 PRISMA_FIELD = re.compile(r"^\s*(\w+)\s+([A-Z]\w*|String|Int|BigInt|Float|Decimal|Boolean|DateTime|Json|Bytes)(\[\])?\??")
-PY_CLASS = re.compile(r"^class\s+(\w+)\s*\(([^)]*)\)")
+PY_CLASS = re.compile(r"^class\s+(\w+)\s*(?:\((.*))?")
 DJANGO_FIELD = re.compile(r"^\s+(\w+)\s*=\s*models\.(\w+)")
+SQLMODEL_FIELD = re.compile(r"^\s+(\w+)\s*:\s*[\w\[\]., |]+?(?:\s*=\s*.*)?$")
 SQLA_FIELD = re.compile(r"^\s+(\w+)\s*(?::\s*Mapped\[[^\]]*\]\s*)?=\s*(?:db\.)?(Column|mapped_column)\(")
-MONGOOSE_START = re.compile(r"(?:new\s+(?:mongoose\.)?Schema|mongoose\.Schema)\s*\(\s*\{")
+MONGOOSE_START = re.compile(r"(?:new\s+(?:mongoose\.)?Schema|mongoose\.Schema)\s*\(\s*(\{|$)")
 MONGOOSE_FIELD = re.compile(r"^\s*['\"]?(\w+)['\"]?\s*:\s*(\{|\[|String|Number|Date|Boolean|Buffer|Schema|mongoose|Object)")
 MONGOOSE_MODEL = re.compile(r"(?:const|let|var)\s+(\w+)\s*=\s*(?:new\s+)?(?:mongoose\.)?Schema")
 TYPEORM_COL = re.compile(r"@(Column|PrimaryColumn|PrimaryGeneratedColumn)\b")
 TS_PROP = re.compile(r"^\s*(?:public\s+|private\s+|readonly\s+)*(\w+)[!?]?\s*:\s*\w+")
 TS_ENTITY = re.compile(r"class\s+(\w+)")
+
+
+RAILS_TABLE = re.compile(r"create_table\s+[\"':]?(\w+)")
+RAILS_COL = re.compile(r"^\s*t\.(\w+)\s+[\"':](\w+)")
+LARAVEL_TABLE = re.compile(r"Schema::(?:create|table)\(\s*['\"](\w+)")
+LARAVEL_COL = re.compile(r"^\s*\$table->(\w+)\(\s*['\"](\w+)")
+JAVA_CLASS = re.compile(r"\bclass\s+(\w+)")
+JAVA_FIELD = re.compile(r"^\s*(?:private|protected|public)\s+(?:final\s+)?[\w<>\[\], ?]+\s+(\w+)\s*(?:=|;)")
+KOTLIN_FIELD = re.compile(r"^\s*(?:val|var)\s+(\w+)\s*:")
+GO_STRUCT = re.compile(r"^type\s+(\w+)\s+struct\s*\{")
+GO_FIELD = re.compile(r"^\s+(\w+)\s+[\w.*\[\]]+(\s+`.*`)?")
+DRIZZLE_TABLE = re.compile(r"(?:pgTable|mysqlTable|sqliteTable)\(\s*['\"](\w+)")
+DRIZZLE_COL = re.compile(r"^\s*(\w+)\s*:\s*(?:text|varchar|char|integer|int|bigint|serial|timestamp|date|boolean|json|jsonb|uuid|numeric|real|doublePrecision|smallint|decimal)\(")
+SEQ_DEFINE = re.compile(r"(?:sequelize\.define|\.define)\(\s*['\"](\w+)|(\w+)\.init\(\s*\{")
+SEQ_COL = re.compile(r"^\s*(\w+)\s*:\s*(?:\{|DataTypes\.|Sequelize\.)")
+
+
+def _block_parser(lines, rel, start_rx, col_rx, name_group=1, col_group=1, ruby=False):
+    out, model, depth = [], None, 0
+    for i, ln in enumerate(lines, 1):
+        m = start_rx.search(ln)
+        if m:
+            model = next((g for g in m.groups() if g), "Model")
+            depth = ln.count("{") - ln.count("}") + ln.count("(") - ln.count(")")
+            continue
+        if model:
+            c = col_rx.match(ln)
+            if c:
+                out.append(Field(c.group(col_group), model, rel, i, ln.strip()))
+            if ruby:
+                if re.match(r"^\s*end\b", ln):
+                    model = None
+                continue
+            depth += ln.count("{") - ln.count("}") + ln.count("(") - ln.count(")")
+            if depth <= 0:
+                model = None
+    return out
 
 
 def parse_fields(path, rel, text):
@@ -137,18 +182,61 @@ def parse_fields(path, rel, text):
                 if f and not ln.strip().startswith("@@"):
                     out.append(Field(f.group(1), model, rel, i, ln.strip()))
     elif ext == ".py":
-        cls = None
+        cls, sqlmodel = None, False
         for i, ln in enumerate(lines, 1):
             m = PY_CLASS.match(ln)
             if m:
                 cls = m.group(1)
+                bases = m.group(2) or ""
+                sqlmodel = "table=True" in bases or "SQLModel" in bases
+                continue
+            if cls and ln and not ln[0].isspace() and not ln.startswith(("#", ")", "@")):
+                cls = None
+            if not cls:
                 continue
             for rx in (DJANGO_FIELD, SQLA_FIELD):
                 f = rx.match(ln)
-                if f and cls:
+                if f:
                     out.append(Field(f.group(1), cls, rel, i, ln.strip()))
                     break
+            else:
+                if sqlmodel:
+                    f = SQLMODEL_FIELD.match(ln)
+                    if f and not ln.strip().startswith(("def ", "return", "#", "model_config", "class ")) and f.group(1) != "self":
+                        out.append(Field(f.group(1), cls, rel, i, ln.strip()))
+    elif ext == ".rb" and "create_table" in text:
+        out += _block_parser(lines, rel, RAILS_TABLE, RAILS_COL, col_group=2, ruby=True)
+    elif ext == ".php" and "Schema::" in text:
+        out += _block_parser(lines, rel, LARAVEL_TABLE, LARAVEL_COL, col_group=2)
+    elif ext in (".java", ".kt") and ("@Entity" in text or "@Table" in text or "@Document" in text):
+        cls = None
+        rx = JAVA_FIELD if ext == ".java" else KOTLIN_FIELD
+        for i, ln in enumerate(lines, 1):
+            c = JAVA_CLASS.search(ln)
+            if c and not ln.strip().startswith(("//", "*")):
+                cls = c.group(1)
+            f = rx.match(ln)
+            if f and cls and "static" not in ln:
+                out.append(Field(f.group(1), cls, rel, i, ln.strip()))
+    elif ext == ".go" and ("gorm" in text or "bson:" in text or "db:\"" in text):
+        st = None
+        for i, ln in enumerate(lines, 1):
+            m = GO_STRUCT.match(ln)
+            if m:
+                st = m.group(1)
+                continue
+            if st and ln.startswith("}"):
+                st = None
+                continue
+            if st:
+                f = GO_FIELD.match(ln)
+                if f and f.group(1)[0].isupper() and f.group(1) not in ("Model",):
+                    out.append(Field(f.group(1), st, rel, i, ln.strip()))
     elif ext in (".js", ".ts", ".mjs", ".cjs", ".jsx", ".tsx"):
+        if DRIZZLE_TABLE.search(text):
+            out += _block_parser(lines, rel, DRIZZLE_TABLE, DRIZZLE_COL)
+        if SEQ_DEFINE.search(text) and ("DataTypes" in text or "Sequelize" in text):
+            out += _block_parser(lines, rel, SEQ_DEFINE, SEQ_COL)
         if MONGOOSE_START.search(text):
             model, depth, inside = "Schema", 0, False
             for i, ln in enumerate(lines, 1):
@@ -157,6 +245,8 @@ def parse_fields(path, rel, text):
                     model = mm.group(1).replace("Schema", "") or "Schema"
                 if MONGOOSE_START.search(ln):
                     inside, depth = True, 0
+                    if "{" not in ln:
+                        continue
                 if inside:
                     if depth == 1 or (MONGOOSE_START.search(ln) is None and depth >= 1):
                         f = MONGOOSE_FIELD.match(ln)
@@ -189,28 +279,57 @@ LOG_PII = {"phone": "phone", "mobile": "phone", "email": "email", "aadhaar": "Aa
            "pan": "PAN", "address": "address", "dob": "date of birth", "otp": "OTP", "password": "password"}
 
 
+_INTERP = re.compile(r"\$\{([^}]*)\}|(?<!\$)\{([^{}]*)\}")
+_STR = re.compile(r"`(?:\\.|[^`\\])*`|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*'")
+
+
+def strip_literals(code):
+    """Drop words inside string literals but keep interpolated expressions:
+    `Sent to ${user.email}` -> 'user.email'; "Connected to email server" -> ''."""
+    def keep(m):
+        lit = m.group(0)
+        parts = [a or b for a, b in _INTERP.findall(lit)]
+        return " " + " ".join(parts) + " "
+    return _STR.sub(keep, code)
+
+
 def scan_logs(rel, lines, facts):
     for i, ln in enumerate(lines, 1):
         if not LOG_CALL.search(ln):
             continue
-        call = ln[LOG_CALL.search(ln).start():]
+        call = strip_literals(ln[LOG_CALL.search(ln).start():])
         toks = set(tokens(call))
-        hits = sorted({v for k, v in LOG_PII.items() if k in toks})
+        found = set()
+        for ident in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", call):
+            it = tokens(ident)
+            if not it:
+                continue
+            last = it[-1]
+            if last in ("number", "address", "no", "id") and len(it) >= 2:
+                last = it[-2] if it[-2] in LOG_PII else last
+            if last in LOG_PII and not (last == "address" and len(it) >= 2 and it[-2] in ("ip", "mac", "email")):
+                found.add(LOG_PII[last])
+        hits = sorted(found)
         if hits and "mask" not in toks and "redact" not in toks and "masked" not in toks:
             facts.log_hits.append({"file": rel, "line": i, "what": ", ".join(hits), "code": ln.strip()[:140]})
 
 
 HARD_DELETE = re.compile(r"(prisma\.\w+\.delete(Many)?\(|\.destroy\(|DELETE\s+FROM|\.deleteOne\(|\.deleteMany\(|"
-                         r"findByIdAndDelete|findOneAndDelete|session\.delete\(|db\.delete\(|\bdelete\(\s*\w+\s*\)\.where|"
+                         r"findByIdAndDelete|findOneAndDelete|\.remove\(\)|session\.delete\(|db\.delete\(|\bdelete\(\s*\w+\s*\)\.where|"
                          r"\.objects\.filter\([^)]*\)\.delete\(|\.delete\(\)|anonymi[sz]e)", re.I)
 STRONG_ERASURE = [("erase",), ("erasure",), ("anonymize",), ("anonymise",), ("forget", "me"),
                   ("right", "to", "be", "forgotten")]
 
 
-def scan_signals(rel, lines, facts):
+TEST_PATH = re.compile(r"(^|/)(tests?|__tests__|spec|e2e|cypress|playwright|seeds?|fixtures?)/|\.(test|spec)\.[jt]sx?$|(^|/)test_[^/]+\.py$")
+DOC_SIGNALS = {"notice", "grievance", "breach", "retention", "access"}
+HASHER_CODE = re.compile(r"\b(bcrypt|argon2|scrypt|pbkdf2|hashPassword|make_password|password_hash\(|hashSync|passlib)\b")
+
+
+def scan_signals(rel, lines, facts, signals):
     path_toks = tokens(rel)
     text = None
-    for name, patterns in catalog.SIGNALS.items():
+    for name, patterns in signals.items():
         if name in facts.signals:
             continue
         hit = None
@@ -234,10 +353,18 @@ def scan_signals(rel, lines, facts):
             facts.signals[name] = hit
 
 
+CONSUMER_MAIL = re.compile(r"@(gmail|yahoo|hotmail|outlook|rediffmail|icloud|live|protonmail|ymail)\.", re.I)
+PHONE_CTX = re.compile(r"(phone|mobile|contact|whatsapp|msisdn|tel)[\"'_ ]*[:=]|\+91", re.I)
+
+
 def scan_values(rel, lines, facts):
     for i, ln in enumerate(lines, 1):
         for kind, finder in VALUE_FINDERS.items():
             for _, val in finder(ln):
+                if kind == "email" and not CONSUMER_MAIL.search(val):
+                    continue
+                if kind == "mobile" and not PHONE_CTX.search(ln):
+                    continue
                 facts.value_hits.append({"kind": kind, "file": rel, "line": i, "masked": mask(kind, val)})
 
 
@@ -262,6 +389,8 @@ def scan_manifest(path, rel, text, facts):
         names = [m.lower() for m in re.findall(r"^\s*\"([A-Za-z0-9_.-]+)", text, re.M)]
         facts.stack.add("python")
     for n in names:
+        if n in catalog.PASSWORD_HASHERS:
+            facts.hashers.add(n)
         if n in ("django", "fastapi", "flask", "sqlalchemy"):
             facts.stack.add(n)
         label = catalog.THIRD_PARTIES.get(n)
@@ -298,16 +427,24 @@ def scan(root: str) -> Facts:
                 for f in parse_fields(path, rel, text):
                     facts.all_fields += 1
                     ft = set(tokens(f.name))
-                    if ("password" in ft or "passwd" in ft) and not ft & {"reset", "token", "expires", "expiry", "changed", "updated", "at"}:
+                    ftl = tokens(f.name)
+                    if ftl and ftl[-1] in ("password", "passwd", "pwd") and not ft & {"reset", "token", "expires", "expiry", "changed", "updated", "at", "set", "url", "mode", "login", "policy"}:
                         if not (ft & PROTECT_TOKENS or PROTECT_RAW.search(f.raw)):
                             facts.password_fields.append(f)
                         continue
                     if classify(f):
                         facts.fields.append(f)
-                if ext != ".sql":
+                if ext != ".sql" and not TEST_PATH.search(rel.lower()):
                     scan_logs(rel, lines, facts)
-            if ext in CODE_EXT or ext in DOC_EXT:
-                scan_signals(rel, lines, facts)
+            low = rel.lower()
+            is_test = bool(TEST_PATH.search(low))
+            is_changelog = bool(re.search(r"(changelog|release[-_ ]?notes|history)\b", low))
+            if ext in CODE_EXT and not is_test:
+                scan_signals(rel, lines, facts, catalog.SIGNALS)
+            elif ext in DOC_EXT and not is_changelog:
+                scan_signals(rel, lines, facts, {k: v for k, v in catalog.SIGNALS.items() if k in DOC_SIGNALS})
+            if ext in CODE_EXT and not is_test and HASHER_CODE.search(text):
+                facts.hashers.add("code")
             if is_manifest:
                 pass
             elif ext in DATA_EXT and (ext != ".txt" or DATA_HINT.search(rel)) or DATA_HINT.search(rel):
@@ -316,4 +453,19 @@ def scan(root: str) -> Facts:
             if "privacy" in rel.lower() or "notice" in rel.lower() or "/locales/" in rel or "/i18n/" in rel:
                 if re.search(r"[\u0900-\u097F]", text):
                     facts.notice_has_indic = True
+    # The same column often appears in a schema and in old migrations: keep one, prefer the schema.
+    seen, uniq = set(), []
+    for f in sorted(facts.fields, key=lambda f: ("migration" in f.file.lower(), f.file, f.line)):
+        k = (f.model.lower().replace("_", ""), f.name.lower().replace("_", ""))
+        if k not in seen:
+            seen.add(k)
+            uniq.append(f)
+    facts.fields = uniq
+    seenp, up = set(), []
+    for f in sorted(facts.password_fields, key=lambda f: ("migration" in f.file.lower(), f.file)):
+        k = (f.model.lower().replace("_", ""), f.name.lower())
+        if k not in seenp:
+            seenp.add(k)
+            up.append(f)
+    facts.password_fields = up
     return facts
