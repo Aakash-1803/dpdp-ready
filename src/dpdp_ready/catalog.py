@@ -20,7 +20,7 @@ CATEGORIES = {
     "biometric": ("Biometric / face data", "high", [("fingerprint",), ("face", "embedding"), ("face", "id"), ("biometric",), ("selfie",), ("iris",)]),
     "health":    ("Health data", "high", [("blood", "group"), ("medical",), ("diagnosis",), ("prescription",), ("allergies",), ("disability",), ("health",)]),
     "financial": ("Income / credit", "high", [("salary",), ("income",), ("credit", "score"), ("cibil",)]),
-    "phone":     ("Phone number", "medium", [("phone",), ("mobile",), ("whatsapp",), ("contact", "number"), ("msisdn",)]),
+    "phone":     ("Phone number", "medium", [("phone",), ("telephone",), ("mobile",), ("whatsapp",), ("contact", "number"), ("msisdn",)]),
     "email":     ("Email address", "medium", [("email",), ("e", "mail")]),
     "name":      ("Name", "medium", [("name",), ("full", "name"), ("first", "name"), ("last", "name")]),
     "dob":       ("Date of birth / age", "medium", [("dob",), ("birth",), ("birthday",), ("age",)]),
@@ -134,4 +134,5 @@ NAME_QUALIFIERS = {"first", "last", "full", "middle", "given", "family", "user",
                    "guardian", "spouse", "holder", "account", "beneficiary", "nominee", "patient", "student",
                    "employee", "driver", "owner", "signer"}
 PASSWORD_HASHERS = {"bcrypt", "bcryptjs", "argon2", "argon2-cffi", "passlib", "@node-rs/argon2",
-                    "@node-rs/bcrypt", "scrypt", "django", "devise", "pwdlib", "bcrypt-ts"}
+                    "@node-rs/bcrypt", "scrypt", "django", "devise", "pwdlib", "bcrypt-ts",
+                    "laravel/framework", "spring-security-crypto", "spring-boot-starter-security"}

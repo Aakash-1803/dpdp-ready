@@ -385,6 +385,27 @@ def scan_manifest(path, rel, text, facts):
         names = [re.split(r"[<>=\[;~! ]", l.strip())[0].lower() for l in text.splitlines()
                  if l.strip() and not l.startswith("#")]
         facts.stack.add("python")
+    elif base == "composer.json":
+        try:
+            names = list((json.loads(text).get("require") or {}).keys())
+        except ValueError:
+            return
+        facts.stack.add("php")
+        if "laravel/framework" in names:
+            facts.stack.add("laravel")
+    elif base == "Gemfile":
+        names = re.findall(r"^\s*gem\s+['\"]([\w-]+)", text, re.M)
+        facts.stack.add("ruby")
+        if "rails" in names:
+            facts.stack.add("rails")
+    elif base in ("pom.xml", "build.gradle", "build.gradle.kts"):
+        names = re.findall(r"<artifactId>([\w.-]+)</artifactId>", text) + re.findall(r"['\"][\w.-]+:([\w.-]+)(?::[\w.-]+)?['\"]", text)
+        facts.stack.add("java")
+        if any("spring-boot" in n for n in names):
+            facts.stack.add("spring")
+    elif base == "go.mod":
+        names = re.findall(r"^\s*([\w./-]+)\s+v", text, re.M)
+        facts.stack.add("go")
     elif base == "pyproject.toml":
         names = [m.lower() for m in re.findall(r"^\s*\"([A-Za-z0-9_.-]+)", text, re.M)]
         facts.stack.add("python")
@@ -398,6 +419,10 @@ def scan_manifest(path, rel, text, facts):
             facts.third_parties[label] = rel
 
 
+MANIFESTS = {"package.json", "pyproject.toml", "composer.json", "Gemfile", "pom.xml", "build.gradle",
+             "build.gradle.kts", "go.mod"}
+
+
 def scan(root: str) -> Facts:
     root = os.path.abspath(root)
     facts = Facts(root=root)
@@ -407,7 +432,7 @@ def scan(root: str) -> Facts:
             path = os.path.join(dirpath, fn)
             rel = os.path.relpath(path, root)
             ext = os.path.splitext(fn)[1].lower()
-            is_manifest = fn in ("package.json", "pyproject.toml") or (fn.startswith("requirements") and ext == ".txt")
+            is_manifest = fn in MANIFESTS or (fn.startswith("requirements") and ext == ".txt")
             if ext not in CODE_EXT | DATA_EXT | DOC_EXT and not is_manifest:
                 continue
             if fn in ("package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock"):
