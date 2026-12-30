@@ -8,7 +8,7 @@ you hold, what is unprotected, and which obligations (notice, consent, erasure, 
 processors) have no trace in your code. It also generates the first drafts of the fixes.
 
 ```
-pip install git+https://github.com/GITHUB_REPO
+pip install git+https://github.com/Aakash-1803/dpdp-ready
 dpdp-ready scan . --html report.html
 ```
 
@@ -16,8 +16,8 @@ Needs Python 3.9 or newer. No other dependencies. Works on Linux, macOS and Wind
 
 ![dpdp-ready scanning a demo app](docs/demo.gif)
 
-**[Try it in your browser](https://GITHUB_PAGES_URL/#try)** (runs locally via Pyodide, nothing is uploaded) ·
-**[Sample HTML report](https://GITHUB_PAGES_URL/sample-report.html)**
+**[Try it in your browser](https://aakash-1803.github.io/dpdp-ready/#try)** (runs locally via Pyodide, nothing is uploaded) ·
+**[Sample HTML report](https://aakash-1803.github.io/dpdp-ready/sample-report.html)**
 
 > Not legal advice. This is a static-analysis helper: it reads code patterns, so it can miss things and
 > it can flag false positives. Use it to find work, then have a professional review your compliance.
@@ -122,12 +122,12 @@ jobs:
     permissions: { pull-requests: write }
     steps:
       - uses: actions/checkout@v4
-      - uses: GITHUB_REPO@v0
+      - uses: Aakash-1803/dpdp-ready@v0
         with:
           fail-under: 60   # optional
 ```
 
-Or with any CI: `pip install git+https://github.com/GITHUB_REPO && dpdp-ready scan . --fail-on critical`.
+Or with any CI: `pip install git+https://github.com/Aakash-1803/dpdp-ready && dpdp-ready scan . --fail-on critical`.
 
 The comment step needs `permissions: pull-requests: write`. On pull requests from forks GitHub gives a read-only token, so the action skips the comment with a warning and the report stays in the job summary.
 
@@ -146,7 +146,7 @@ them could be traced to real code. It is still pattern-based: please open an iss
 ## Development
 
 ```
-git clone https://github.com/GITHUB_REPO
+git clone https://github.com/Aakash-1803/dpdp-ready
 cd dpdp-ready
 pip install -e ".[dev]"
 pytest

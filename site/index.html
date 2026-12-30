@@ -33,12 +33,12 @@ textarea{height:300px;resize:vertical}label{display:block;color:var(--mut);font-
 footer{margin:80px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:20px}
 </style></head><body>
 <div class="w">
-<nav><b>dpdp<span>-</span>ready</b><div><a href="#try">Try it</a><a href="#checks">Checks</a><a href="#ci">CI</a><a href="sample-report.html">Sample report</a><a href="https://github.com/GITHUB_REPO">GitHub</a></div></nav>
+<nav><b>dpdp<span>-</span>ready</b><div><a href="#try">Try it</a><a href="#checks">Checks</a><a href="#ci">CI</a><a href="sample-report.html">Sample report</a><a href="https://github.com/Aakash-1803/dpdp-ready">GitHub</a></div></nav>
 
 <section class="hero">
   <h1>Is your app ready for<br><em>India's DPDP Act?</em></h1>
   <p>A free, open-source scanner that reads your schemas, code and dependencies, finds the personal data you hold, and shows where you're likely to break the Digital Personal Data Protection Act, 2023, with the exact section and a fix.</p>
-  <div class="cmd"><i>$</i> pip install git+https://github.com/GITHUB_REPO &amp;&amp; dpdp-ready scan .</div>
+  <div class="cmd"><i>$</i> pip install git+https://github.com/Aakash-1803/dpdp-ready &amp;&amp; dpdp-ready scan .</div>
   <div class="btns"><a class="btn" href="#try">Try it in your browser</a><a class="btn g" href="sample-report.html">See a sample report</a></div>
   <div class="demo"><img src="demo.gif" alt="Terminal recording of dpdp-ready scanning a demo food-delivery app"></div>
 </section>
@@ -97,7 +97,7 @@ jobs:
     permissions: { pull-requests: write }
     steps:
       - uses: actions/checkout@v4
-      - uses: GITHUB_REPO@v0
+      - uses: Aakash-1803/dpdp-ready@v0
         with:
           fail-under: 60    # optional: fail the check below this score</pre>
 <p class="sub">Posts a single comment on the PR with the score and findings, and writes the job summary.</p>
