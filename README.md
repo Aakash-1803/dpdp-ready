@@ -1,5 +1,11 @@
 # dpdp-ready
 
+[![ci](https://github.com/Aakash-1803/dpdp-ready/actions/workflows/ci.yml/badge.svg)](https://github.com/Aakash-1803/dpdp-ready/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)](pyproject.toml)
+[![Try it in your browser](https://img.shields.io/badge/demo-try%20in%20browser-orange)](https://aakash-1803.github.io/dpdp-ready/#try)
+
 **Find DPDP Act gaps in your codebase before the May 2027 deadline.**
 
 `dpdp-ready` scans your project (database schemas, code, seed data and dependencies) and tells you
@@ -18,6 +24,8 @@ Needs Python 3.10 or newer. No other dependencies. Works on Linux, macOS and Win
 
 **[Try it in your browser](https://aakash-1803.github.io/dpdp-ready/#try)** (runs locally via Pyodide, nothing is uploaded) ·
 **[Sample HTML report](https://aakash-1803.github.io/dpdp-ready/sample-report.html)**
+
+<a href="https://aakash-1803.github.io/dpdp-ready/#try"><img src="docs/browser-demo.png" alt="The in-browser demo: paste a schema and get a readiness score, the personal data found and findings" width="100%"></a>
 
 > Not legal advice. This is a static-analysis helper: it reads code patterns, so it can miss things and
 > it can flag false positives. Use it to find work, then have a professional review your compliance.
