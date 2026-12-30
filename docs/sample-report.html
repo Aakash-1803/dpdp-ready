@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DPDP readiness · quickbite</title>
+<style>
+:root{--bg:#0b1020;--card:#121a30;--line:#22305a;--fg:#e8ecf8;--mut:#93a0c4}
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+.wrap{max-width:1040px;margin:0 auto;padding:40px 24px 80px}
+.top{display:flex;gap:32px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:28px}
+.ring{--p:12;width:150px;height:150px;border-radius:50%;background:conic-gradient(#e5484d calc(var(--p)*1%),#1c2647 0);display:grid;place-items:center;flex:none}
+.ring>div{width:122px;height:122px;border-radius:50%;background:var(--bg);display:grid;place-items:center;text-align:center}
+.ring b{font-size:40px;line-height:1}.ring span{font-size:12px;color:var(--mut)}
+h1{margin:0 0 6px;font-size:28px}h2{margin:40px 0 14px;font-size:19px}
+.meta{color:var(--mut);font-size:14px}.pill{display:inline-block;margin:10px 8px 0 0;padding:4px 10px;border-radius:99px;border:1px solid var(--c);color:var(--c);font-weight:600;font-size:13px}
+.chip{display:inline-block;margin:0 8px 8px 0;padding:6px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.chip.high{border-color:#5a2230}.chip b{margin-left:6px}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.loc{color:var(--mut);font-family:ui-monospace,monospace;font-size:12px}code{font-family:ui-monospace,SFMono-Regular,monospace;font-size:13px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}.dot.high{background:#e5484d}.dot.medium{background:#ffb224}.dot.low{background:#3e9bf5}
+.finding{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:18px 20px;margin:0 0 14px}
+.finding header{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.finding h3{margin:0;font-size:17px;flex:1}
+.sev{background:var(--c);color:#0b1020;font-weight:700;font-size:11px;text-transform:uppercase;padding:3px 8px;border-radius:6px}
+.id{color:var(--mut);font-size:12px;font-family:ui-monospace,monospace}.sec{color:var(--c);margin:6px 0 4px;font-weight:600;font-size:14px}
+.ev{margin:8px 0;padding-left:18px;color:var(--mut)}.fix{background:#0e1630;border-radius:8px;padding:10px 12px}.fix b{color:#46c37b;margin-right:6px}
+.pen{color:var(--mut);font-size:13px;margin:8px 0 0}ul.tp li{margin:4px 0}
+@media(max-width:600px){.loc{display:none}h1{font-size:22px}td,th{padding:8px}}
+footer{margin-top:44px;color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding-top:16px}
+</style></head><body><div class="wrap">
+<section class="top">
+  <div class="ring"><div><p style="margin:0"><b>12</b><br><span>out of 100</span></p></div></div>
+  <div><h1>DPDP readiness: High risk</h1>
+  <div class="meta">quickbite · scanned 2026-12-26 · 9 files · 23 personal-data fields · stack: express, node, prisma</div>
+  <div><span class="pill" style="--c:#e5484d">2 critical</span><span class="pill" style="--c:#f76b15">5 high</span><span class="pill" style="--c:#ffb224">4 medium</span><span class="pill" style="--c:#3e9bf5">2 low</span></div></div>
+</section>
+<h2>Personal data in this project</h2>
+<div><span class="chip high">Aadhaar number <b>1</b></span><span class="chip high">PAN <b>1</b></span><span class="chip high">UPI ID <b>1</b></span><span class="chip high">Bank account <b>1</b></span><span class="chip high">Driving licence <b>1</b></span><span class="chip high">Biometric / face data <b>1</b></span><span class="chip medium">Name <b>2</b></span><span class="chip medium">Phone number <b>3</b></span><span class="chip medium">Email address <b>1</b></span><span class="chip medium">Date of birth / age <b>1</b></span><span class="chip medium">Gender <b>1</b></span><span class="chip medium">Precise location <b>4</b></span><span class="chip medium">Postal address <b>3</b></span><span class="chip low">Device / online IDs <b>1</b></span><span class="chip low">GSTIN <b>1</b></span></div>
+<div style="overflow-x:auto"><table><tr><th>Field</th><th>Type</th><th>Sensitivity</th><th>Protected</th><th>Location</th></tr><tr><td><code>User.fullName</code></td><td>Name</td><td><span class="dot medium"></span>medium</td><td>—</td><td class=loc>prisma/schema.prisma:12</td></tr><tr><td><code>User.phone</code></td><td>Phone number</td><td><span class="dot medium"></span>medium</td><td>—</td><td class=loc>prisma/schema.prisma:13</td></tr><tr><td><code>User.email</code></td><td>Email address</td><td><span class="dot medium"></span>medium</td><td>—</td><td class=loc>prisma/schema.prisma:14</td></tr><tr><td><code>User.dateOfBirth</code></td><td>Date of birth / age</td><td><span class="dot medium"></span>medium</td><td>—</td><td class=loc>prisma/schema.prisma:16</td></tr><tr><td><code>User.gender</code></td><td>Gender</td><td><span class="dot medium"></span>medium</td><td>—</td><td class=loc>prisma/schema.prisma:17</td></tr><tr><td><code>User.aadhaarNumber</code></td><td>Aadhaar number</td><td><span class="dot high"></span>high</td><td>—</td><td class=loc>prisma/schema.prisma:18</td></tr><tr><td><code>User.panNumber</code></td><td>PAN</td><td><span class="dot high"></span>high</td><td>—</td><td class=loc>prisma/schema.prisma:19</td></tr><tr><td><code>User.upiId</code></td><td>UPI ID</td><td><span class="dot high"></span>high</td><td>—</td><td class=loc>prisma/schema.prisma:20</td></tr><tr><td><code>User.fcmToken</code></td><td>Device / online IDs</td><td><span class="dot low"></span>low</td><td>—</td><td class=loc>prisma/schema.prisma:21</td></tr><tr><td><code>User.lastLatitude</code></td><td>Precise location</td><td><span class="dot medium"></span>medium</td><td>—</td><td class=loc>prisma/schema.prisma:22</td></tr><tr><td><code>User.lastLongitude</code></td><td>Precise location</td><td><span class="dot medium"></span>medium</td><td>—</td><td class=loc>prisma/schema.prisma:23</td></tr><tr><td><code>Address.landmark</code></td><td>Postal address</td><td><span class="dot medium"></span>medium</td><td>—</td><td class=loc>prisma/schema.prisma:35</td></tr><tr><td><code>Address.pincode</code></td><td>Postal address</td><td><span class="dot medium"></span>medium</td><td>—</td><td class=loc>prisma/schema.prisma:36</td></tr><tr><td><code>Address.latitude</code></td><td>Precise location</td><td><span class="dot medium"></span>medium</td><td>—</td><td class=loc>prisma/schema.prisma:37</td></tr><tr><td><code>Address.longitude</code></td><td>Precise location</td><td><span class="dot medium"></span>medium</td><td>—</td><td class=loc>prisma/schema.prisma:38</td></tr><tr><td><code>Restaurant.gstin</code></td><td>GSTIN</td><td><span class="dot low"></span>low</td><td>—</td><td class=loc>prisma/schema.prisma:46</td></tr><tr><td><code>Order.deliveryAddress</code></td><td>Postal address</td><td><span class="dot medium"></span>medium</td><td>—</td><td class=loc>prisma/schema.prisma:61</td></tr><tr><td><code>Order.phone</code></td><td>Phone number</td><td><span class="dot medium"></span>medium</td><td>—</td><td class=loc>prisma/schema.prisma:62</td></tr><tr><td><code>DeliveryPartner.name</code></td><td>Name</td><td><span class="dot medium"></span>medium</td><td>—</td><td class=loc>prisma/schema.prisma:71</td></tr><tr><td><code>DeliveryPartner.phone</code></td><td>Phone number</td><td><span class="dot medium"></span>medium</td><td>—</td><td class=loc>prisma/schema.prisma:72</td></tr><tr><td><code>DeliveryPartner.bankAccount</code></td><td>Bank account</td><td><span class="dot high"></span>high</td><td>—</td><td class=loc>prisma/schema.prisma:73</td></tr><tr><td><code>DeliveryPartner.drivingLicence</code></td><td>Driving licence</td><td><span class="dot high"></span>high</td><td>—</td><td class=loc>prisma/schema.prisma:75</td></tr><tr><td><code>DeliveryPartner.selfieUrl</code></td><td>Biometric / face data</td><td><span class="dot high"></span>high</td><td>—</td><td class=loc>prisma/schema.prisma:76</td></tr></table></div>
+<h2>Findings</h2>
+
+<article class="finding" style="--c:#e5484d">
+  <header><span class="sev">critical</span><h3>Sensitive identifiers stored without visible encryption</h3><span class="id">DPDP-SEC-01</span></header>
+  <p class="sec">Section 8(5): reasonable security safeguards</p>
+  <p>Aadhaar, PAN, bank, card, health or biometric data is stored in plain columns. If the database leaks, these are exposed as-is.</p>
+  <ul class="ev"><li><code>prisma/schema.prisma:18  User.aadhaarNumber  (Aadhaar number)</code></li><li><code>prisma/schema.prisma:19  User.panNumber  (PAN)</code></li><li><code>prisma/schema.prisma:20  User.upiId  (UPI ID)</code></li><li><code>prisma/schema.prisma:73  DeliveryPartner.bankAccount  (Bank account)</code></li><li><code>prisma/schema.prisma:75  DeliveryPartner.drivingLicence  (Driving licence)</code></li><li><code>prisma/schema.prisma:76  DeliveryPartner.selfieUrl  (Biometric / face data)</code></li></ul>
+  <p class="fix"><b>Fix</b> Encrypt these columns at the application level (or with a KMS / pgcrypto), store only a masked value or last 4 digits where you can, and restrict who can read them.</p>
+  <p class="pen">Maximum penalty band: up to ₹250 crore (Schedule, item 1: s.8(5) security safeguards)</p>
+</article>
+<article class="finding" style="--c:#e5484d">
+  <header><span class="sev">critical</span><h3>Password stored without a hash</h3><span class="id">DPDP-SEC-02</span></header>
+  <p class="sec">Section 8(5): reasonable security safeguards</p>
+  <p>A field named like a password has no sign of hashing. Plain or reversibly stored passwords turn any leak into account takeover.</p>
+  <ul class="ev"><li><code>prisma/schema.prisma:15  User.password</code></li></ul>
+  <p class="fix"><b>Fix</b> Store only a slow hash (bcrypt, scrypt or argon2) and name the column e.g. password_hash.</p>
+  <p class="pen">Maximum penalty band: up to ₹250 crore (Schedule, item 1: s.8(5) security safeguards)</p>
+</article>
+<article class="finding" style="--c:#f76b15">
+  <header><span class="sev">high</span><h3>Personal data written to logs</h3><span class="id">DPDP-SEC-03</span></header>
+  <p class="sec">Section 8(5): reasonable security safeguards</p>
+  <p>Log lines print phone numbers, emails, IDs or OTPs. Logs are copied to many tools and people, and are rarely deleted.</p>
+  <ul class="ev"><li><code>src/routes/auth.js:10  logs email, phone</code></li><li><code>src/routes/auth.js:17  logs OTP, phone</code></li></ul>
+  <p class="fix"><b>Fix</b> Log a user ID instead, or mask values (e.g. 98******10) before logging.</p>
+  <p class="pen">Maximum penalty band: up to ₹250 crore (Schedule, item 1: s.8(5) security safeguards)</p>
+</article>
+<article class="finding" style="--c:#f76b15">
+  <header><span class="sev">high</span><h3>Real-looking personal data committed to the repo</h3><span class="id">DPDP-SEC-04</span></header>
+  <p class="sec">Section 8(5): reasonable security safeguards</p>
+  <p>Seed, fixture or export files contain values that pass identifier checksums (Aadhaar via Verhoeff, GSTIN via mod-36) or look like real phones/emails. Anyone with repo access can read them.</p>
+  <ul class="ev"><li><code>seed/users.json:3  aadhaar XXXX XXXX 5605</code></li><li><code>seed/users.json:3  pan AB******4F</code></li><li><code>seed/users.json:3  upi cu**********is</code></li><li><code>seed/users.json:5  aadhaar XXXX XXXX 9477</code></li><li><code>seed/users.json:5  pan BQ******8K</code></li><li><code>seed/users.json:5  upi cu*******bl</code></li><li><code>seed/restaurants.json:1  gstin 27***********Z5</code></li><li><code>seed/users.json:2  mobile 98******10</code></li><li><code>seed/users.json:2  email c***@gmail.com</code></li><li><code>seed/users.json:4  mobile 91******80</code></li><li><code>seed/users.json:4  email c***@yahoo.in</code></li></ul>
+  <p class="fix"><b>Fix</b> Replace with generated fake data, remove the files from git history if real, and add data exports to .gitignore.</p>
+  <p class="pen">Maximum penalty band: up to ₹250 crore (Schedule, item 1: s.8(5) security safeguards)</p>
+</article>
+<article class="finding" style="--c:#f76b15">
+  <header><span class="sev">high</span><h3>No consent records found</h3><span class="id">DPDP-CON-01</span></header>
+  <p class="sec">Section 6(1), 6(4), 6(10): consent, withdrawal, proof of consent</p>
+  <p>Consent must be specific to a purpose, as easy to withdraw as to give, and the Data Fiduciary must be able to prove the notice was given and consent was taken (s.6(10)). No consent table, field or API was found.</p>
+  
+  <p class="fix"><b>Fix</b> Store one consent record per user per purpose with timestamp, notice version and withdrawn_at. Run: dpdp-ready generate consent</p>
+  <p class="pen">Maximum penalty band: up to ₹50 crore (Schedule, item 7: other provisions)</p>
+</article>
+<article class="finding" style="--c:#f76b15">
+  <header><span class="sev">high</span><h3>No privacy notice found</h3><span class="id">DPDP-NOT-01</span></header>
+  <p class="sec">Section 5(1): notice before or with the consent request</p>
+  <p>The notice must list the personal data and purpose, how to withdraw consent and use rights, and how to complain to the Data Protection Board.</p>
+  
+  <p class="fix"><b>Fix</b> Add a privacy notice page and link it from sign-up. Run: dpdp-ready generate notice</p>
+  <p class="pen">Maximum penalty band: up to ₹50 crore (Schedule, item 7: other provisions)</p>
+</article>
+<article class="finding" style="--c:#f76b15">
+  <header><span class="sev">high</span><h3>No way to erase a user&#x27;s data</h3><span class="id">DPDP-ERA-01</span></header>
+  <p class="sec">Section 8(7) and 12(3): erasure on withdrawal or request</p>
+  <p>Personal data must be erased when consent is withdrawn, when the purpose is over, or on request, unless a law requires keeping it. Your processors must erase it too (s.8(7)(b)).</p>
+  
+  <p class="fix"><b>Fix</b> Add a delete-my-data flow that removes or anonymises the user&#x27;s rows and tells your processors. Run: dpdp-ready generate erasure</p>
+  <p class="pen">Maximum penalty band: up to ₹50 crore (Schedule, item 7: other provisions)</p>
+</article>
+<article class="finding" style="--c:#ffb224">
+  <header><span class="sev">medium</span><h3>Soft delete only: data is hidden, not erased</h3><span class="id">DPDP-ERA-02</span></header>
+  <p class="sec">Section 8(7)</p>
+  <p>A deleted_at / is_deleted flag keeps the personal data in the database. That is not erasure under the Act.</p>
+  <ul class="ev"><li><code>src/routes/auth.js:23</code></li></ul>
+  <p class="fix"><b>Fix</b> After any grace period, hard-delete or anonymise the personal fields.</p>
+  <p class="pen">Maximum penalty band: up to ₹50 crore (Schedule, item 7: other provisions)</p>
+</article>
+<article class="finding" style="--c:#ffb224">
+  <header><span class="sev">medium</span><h3>No retention or purge job found</h3><span class="id">DPDP-RET-01</span></header>
+  <p class="sec">Section 8(7)(a) and 8(8): erase when the purpose is no longer served</p>
+  <p>Data must not be kept forever. The Act treats the purpose as over when the user has not engaged for a prescribed period (set in the DPDP Rules for some classes of business).</p>
+  
+  <p class="fix"><b>Fix</b> Define how long each kind of data is kept, and run a scheduled job that deletes or anonymises inactive users&#x27; data.</p>
+  <p class="pen">Maximum penalty band: up to ₹50 crore (Schedule, item 7: other provisions)</p>
+</article>
+<article class="finding" style="--c:#ffb224">
+  <header><span class="sev">medium</span><h3>5 third parties may receive personal data</h3><span class="id">DPDP-PRC-01</span></header>
+  <p class="sec">Section 8(2), 8(7)(b), 11(1)(b): processors under contract, erasure, disclosure</p>
+  <p>Each SDK that receives user data is a Data Processor (or another Data Fiduciary). You need a valid contract, must make them erase data, and must tell users who their data was shared with.</p>
+  <ul class="ev"><li><code>Firebase (Google)  (from package.json)</code></li><li><code>Mixpanel (analytics)  (from package.json)</code></li><li><code>Razorpay (payments)  (from package.json)</code></li><li><code>Sentry (error tracking)  (from package.json)</code></li><li><code>Twilio (SMS/WhatsApp)  (from package.json)</code></li></ul>
+  <p class="fix"><b>Fix</b> List these in your notice and data-access response, sign data processing terms, and send only the fields each one needs.</p>
+  <p class="pen">Maximum penalty band: up to ₹50 crore (Schedule, item 7: other provisions)</p>
+</article>
+<article class="finding" style="--c:#ffb224">
+  <header><span class="sev">medium</span><h3>No grievance contact found</h3><span class="id">DPDP-GRV-01</span></header>
+  <p class="sec">Section 8(9), 8(10) and 13: contact person and grievance redressal</p>
+  <p>You must publish the business contact of a DPO or a person who answers data questions, and have a working way to handle complaints.</p>
+  
+  <p class="fix"><b>Fix</b> Add a grievance officer / contact email to the notice and a support route that tracks requests.</p>
+  <p class="pen">Maximum penalty band: up to ₹50 crore (Schedule, item 7: other provisions)</p>
+</article>
+<article class="finding" style="--c:#3e9bf5">
+  <header><span class="sev">low</span><h3>No &#x27;download my data&#x27; / access summary</h3><span class="id">DPDP-ACC-01</span></header>
+  <p class="sec">Section 11(1): right to access a summary of personal data and who it was shared with</p>
+  <p>Users can ask for a summary of their personal data, the processing done, and the list of other fiduciaries and processors it was shared with.</p>
+  
+  <p class="fix"><b>Fix</b> Add an endpoint that returns the user&#x27;s data summary and the processor list.</p>
+  <p class="pen">Maximum penalty band: up to ₹50 crore (Schedule, item 7: other provisions)</p>
+</article>
+<article class="finding" style="--c:#3e9bf5">
+  <header><span class="sev">low</span><h3>No breach-response trace in the repo</h3><span class="id">DPDP-BRC-01</span></header>
+  <p class="sec">Section 8(6): intimate the Board and each affected user</p>
+  <p>On a personal data breach you must inform the Data Protection Board and every affected user. Nothing in the repo (runbook, code, docs) mentions breach or incident handling.</p>
+  
+  <p class="fix"><b>Fix</b> Write a short incident runbook (who decides, how users and the Board are told) and keep it in the repo.</p>
+  <p class="pen">Maximum penalty band: up to ₹200 crore (Schedule, item 2: s.8(6) breach notice)</p>
+</article>
+<h2>Third parties receiving data</h2><ul class="tp"><li>Firebase (Google) <span class=loc>package.json</span></li><li>Mixpanel (analytics) <span class=loc>package.json</span></li><li>Razorpay (payments) <span class=loc>package.json</span></li><li>Sentry (error tracking) <span class=loc>package.json</span></li><li>Twilio (SMS/WhatsApp) <span class=loc>package.json</span></li></ul>
+<footer>Generated by dpdp-ready 0.1.0. Sections refer to the Digital Personal Data Protection Act, 2023 (No. 22 of 2023); penalty bands are the maximums in its Schedule. dpdp-ready is a static-analysis helper. It finds likely gaps from code patterns and can miss things or flag false positives. It is not legal advice.</footer>
+</div></body></html>

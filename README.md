@@ -12,6 +12,11 @@ pip install dpdp-ready
 dpdp-ready scan . --html report.html
 ```
 
+![dpdp-ready scanning a demo app](docs/demo.gif)
+
+**[Try it in your browser](https://GITHUB_PAGES_URL/#try)** (runs locally via Pyodide, nothing is uploaded) ·
+**[Sample HTML report](https://GITHUB_PAGES_URL/sample-report.html)**
+
 > Not legal advice. This is a static-analysis helper: it reads code patterns, so it can miss things and
 > it can flag false positives. Use it to find work, then have a professional review your compliance.
 
@@ -40,8 +45,17 @@ know where that data even lives in their code.
 | ACC-01 | No data access / export | s.11(1) | up to ₹50 cr |
 | BRC-01 | No breach-response trace | s.8(6) | up to ₹200 cr |
 
-**Understands:** SQL `CREATE TABLE`, Prisma, Django models, SQLAlchemy, Mongoose, TypeORM, `package.json`,
-`requirements.txt`, `pyproject.toml`.
+**Understands:**
+
+| Schemas / models | Dependency manifests |
+|---|---|
+| SQL `CREATE TABLE`, Prisma, Drizzle, TypeORM, Mongoose, Sequelize | `package.json` |
+| Django, SQLAlchemy, SQLModel | `requirements.txt`, `pyproject.toml` |
+| Rails `schema.rb`, Laravel migrations | `Gemfile`, `composer.json` |
+| JPA / Hibernate entities (Java, Kotlin), GORM structs (Go) | `pom.xml`, `build.gradle`, `go.mod` |
+
+It skips tests, seeds and fixtures when looking for logging, and ignores words inside string literals
+(so `logger.info("email server connected")` is not a finding, but ``logger.info(`sent to ${user.email}`)`` is).
 
 **Indian identifiers, validated:** Aadhaar numbers are checked with the Verhoeff checksum UIDAI uses,
 GSTINs with their mod-36 check digit, PANs by structure. Reports never print a full identifier.
@@ -75,25 +89,41 @@ dpdp-ready generate erasure --framework express                               # 
 
 The notice draft is filled with the data categories and processors found in your code.
 
+## Report
+
+![HTML report](docs/report.png)
+
+Outputs: terminal, `--html`, `--json` (or `--json -` for stdout), `--markdown` (for PR comments).
+
 ## Use in CI
+
+The GitHub Action posts one comment on each pull request (updated on every push) and writes the job summary:
 
 ```yaml
 # .github/workflows/dpdp.yml
+name: dpdp
 on: [pull_request]
 jobs:
-  dpdp:
+  scan:
     runs-on: ubuntu-latest
+    permissions: { pull-requests: write }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - run: pip install dpdp-ready
-      - run: dpdp-ready scan . --html dpdp-report.html --fail-under 70
+      - uses: GITHUB_REPO@v0
+        with:
+          fail-under: 60   # optional
 ```
+
+Or with any CI: `pip install dpdp-ready && dpdp-ready scan . --fail-under 60`.
+
+## How accurate is it?
+
+Before release it was run on real open-source apps (Documenso, Saleor, the official FastAPI full-stack
+template, an Express/Mongoose boilerplate, Laravel and Spring PetClinic) and tuned until each finding on
+them could be traced to real code. It is still pattern-based: please open an issue with false positives.
 
 ## Roadmap
 
-- GitHub Action that comments findings on the PR
 - Data-flow checks (personal data sent to analytics calls)
 - More notice languages from the Eighth Schedule
 - VS Code extension

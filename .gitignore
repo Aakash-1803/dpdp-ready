@@ -6,3 +6,6 @@ dist/
 venv/
 report.html
 report.json
+site/pkg/
+site/demo.gif
+site/sample-report.html
