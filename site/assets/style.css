@@ -221,3 +221,14 @@ footer nav a{color:var(--mut);text-decoration:none}footer nav a:hover{color:var(
 
 /* grid children may shrink below their content (long code lines scroll inside <pre>) */
 .hero>*,.bento>*,.steps>*,.split>*,.row>*,.stats>*{min-width:0}
+
+/* scrollbars: dark and thin to match the theme (Windows shows white ones by default) */
+:root{color-scheme:dark;scrollbar-color:#2E3A5C transparent}
+*{scrollbar-width:thin;scrollbar-color:#2E3A5C transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#2E3A5C;border-radius:99px;border:3px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#3D4B73;background-clip:padding-box;border:3px solid transparent}
+::-webkit-scrollbar-corner,::-webkit-resizer{background:transparent}
+/* short snippets wrap instead of scrolling sideways */
+.step pre,.diff{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:visible}

@@ -168,8 +168,13 @@ public class User {
   pick("node");
 
   const setStatus = (text, busy) => { status.textContent = text; status.classList.toggle("busy", !!busy); };
-  const loadScript = (src) => new Promise((ok, fail) => {
-    const s = Object.assign(document.createElement("script"), { src, onload: ok, onerror: () => fail(new Error("could not load " + src)) });
+  // Pyodide comes from a CDN: pin the version and check the file's hash (Subresource Integrity),
+  // so a changed or tampered copy is refused instead of run.
+  const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js";
+  const PYODIDE_SRI = "sha384-VR47TfKeAmT7vMej7bwOVg0tHTQLLGMSIpsXtFMCZG5OpKZSIXoSLtGY//qHcxc6";
+  const loadScript = (src, integrity) => new Promise((ok, fail) => {
+    const s = Object.assign(document.createElement("script"), { src, integrity, crossOrigin: "anonymous",
+      onload: ok, onerror: () => fail(new Error("could not load " + src)) });
     document.head.append(s);
   });
 
@@ -177,7 +182,7 @@ public class User {
   async function boot() {
     setStatus("Loading Python in your browser (first time takes a few seconds)…", true);
     // Pyodide is loaded only when someone runs a scan, so the page stays light.
-    if (!window.loadPyodide) await loadScript("https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js");
+    if (!window.loadPyodide) await loadScript(PYODIDE, PYODIDE_SRI);
     py = await loadPyodide();
     const files = await (await fetch("pkg/files.json")).json();
     py.FS.mkdirTree("/pkg/dpdp_ready");

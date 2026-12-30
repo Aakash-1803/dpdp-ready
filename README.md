@@ -25,7 +25,9 @@ Needs Python 3.10 or newer. No other dependencies. Works on Linux, macOS and Win
 **[Try it in your browser](https://aakash-1803.github.io/dpdp-ready/#try)** (runs locally via Pyodide, nothing is uploaded) ·
 **[Sample HTML report](https://aakash-1803.github.io/dpdp-ready/sample-report.html)**
 
-<a href="https://aakash-1803.github.io/dpdp-ready/#try"><img src="docs/browser-demo.png" alt="The in-browser demo: paste a schema and get a readiness score, the personal data found and findings" width="100%"></a>
+<a href="https://aakash-1803.github.io/dpdp-ready/"><img src="docs/website.png" alt="The dpdp-ready website: headline, install command and an example report card scoring 12 out of 100" width="100%"></a>
+
+<a href="https://aakash-1803.github.io/dpdp-ready/#try"><img src="docs/browser-demo.png" alt="The in-browser demo: pick an example schema, press Scan, and get a readiness score with findings" width="100%"></a>
 
 > Not legal advice. This is a static-analysis helper: it reads code patterns, so it can miss things and
 > it can flag false positives. Use it to find work, then have a professional review your compliance.

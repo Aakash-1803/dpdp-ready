@@ -4,6 +4,8 @@
 <title>dpdp-ready · Find DPDP Act gaps in your code</title>
 <meta name="description" content="Free, open-source scanner that finds India DPDP Act, 2023 privacy gaps in your codebase: personal data, consent, erasure, security. Runs locally or in your browser.">
 <meta name="theme-color" content="#090D18">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-qOhFsq0QMV2REqNwk5hGH5bZE9SkX6gt6yeyKdYPv+U=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta property="og:title" content="dpdp-ready · Find DPDP Act gaps in your code">
 <meta property="og:description" content="Open-source scanner for India's Digital Personal Data Protection Act, 2023. Try it in your browser: nothing is uploaded.">
 <meta property="og:image" content="https://aakash-1803.github.io/dpdp-ready/assets/social-preview.png">
@@ -162,7 +164,7 @@
       </div>
       <div class="run"><button class="btn p" id="run" type="button">Scan <svg><use href="#i-arrow"/></svg></button><span id="status" role="status" aria-live="polite"></span></div>
       <p class="note"><svg><use href="#i-info"/></svg><span>The browser demo sees only what you paste, so findings like "no consent records" or "no erasure flow" depend on code that isn't here. Run the CLI on the whole repo for a real result.</span></p>
-      <iframe id="out" title="Scan report"></iframe>
+      <iframe id="out" title="Scan report" sandbox></iframe>
     </div>
   </section>
 

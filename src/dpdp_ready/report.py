@@ -115,7 +115,7 @@ def to_html(facts, findings, sc):
 <title>DPDP readiness · {e(name)}</title>
 <style>
 :root{{--bg:#090D18;--card:#0F1526;--line:#222C47;--fg:#ECEFF7;--mut:#8C97B4}}
-*{{box-sizing:border-box}}body{{margin:0;font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}}
+*{{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#2E3A5C transparent}}html{{color-scheme:dark}}body{{margin:0;font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}}
 .wrap{{max-width:1040px;margin:0 auto;padding:40px 24px 80px}}
 .top{{display:flex;gap:32px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:28px}}
 .ring{{--p:{sc};width:150px;height:150px;border-radius:50%;background:conic-gradient({ring} calc(var(--p)*1%),#1C2540 0);display:grid;place-items:center;flex:none}}
