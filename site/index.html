@@ -1,209 +1,225 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>dpdp-ready · Find DPDP Act gaps in your code</title>
 <meta name="description" content="Free, open-source scanner that finds India DPDP Act, 2023 privacy gaps in your codebase: personal data, consent, erasure, security. Runs locally or in your browser.">
-<style>
-:root{--bg:#0b1020;--card:#121a30;--line:#22305a;--fg:#e8ecf8;--mut:#93a0c4;--acc:#ff8a3d;--ok:#46c37b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-a{color:var(--acc)}.w{max-width:1080px;margin:0 auto;padding:0 22px}
-nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
-nav b{font-size:18px}nav b span{color:var(--acc)}nav a{color:var(--fg);text-decoration:none;margin-left:20px;font-size:15px}
-.hero{padding:56px 0 30px;text-align:center}
-.hero h1{font-size:clamp(32px,5vw,54px);line-height:1.1;margin:0 0 16px;letter-spacing:-.02em}
-.hero h1 em{font-style:normal;color:var(--acc)}
-.hero p{color:var(--mut);font-size:19px;max-width:720px;margin:0 auto 26px}
-.cmd{display:inline-flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 18px;font:15px ui-monospace,monospace}
-.cmd i{color:var(--ok);font-style:normal}
-.btns{margin-top:18px}.btn{display:inline-block;padding:12px 20px;border-radius:10px;background:var(--acc);color:#1a0d00;font-weight:700;text-decoration:none;margin:6px}
-.btn.g{background:transparent;color:var(--fg);border:1px solid var(--line)}
-.demo{margin:40px auto 0;max-width:880px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
-.demo img{width:100%;display:block}
-h2{font-size:30px;margin:70px 0 10px;letter-spacing:-.01em}.sub{color:var(--mut);margin:0 0 26px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
-.c h3{margin:0 0 6px;font-size:17px}.c p{margin:0;color:var(--mut);font-size:15px}.c .s{color:var(--acc);font-size:13px;font-weight:700}
-.steps{counter-reset:s}.steps .c h3:before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#1a0d00;font-size:14px;margin-right:10px}
-pre{background:#0e1630;border:1px solid var(--line);border-radius:10px;padding:16px;overflow:auto;font:14px/1.5 ui-monospace,monospace;color:#d7dcf0}
-#try .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){#try .row{grid-template-columns:1fr}}
-textarea,select{width:100%;background:#0e1630;color:#d7dcf0;border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.5 ui-monospace,monospace}
-textarea{height:300px;resize:vertical}label{display:block;color:var(--mut);font-size:14px;margin:0 0 6px}
-#status{color:var(--mut);margin-left:12px;font-size:14px}
-#out{width:100%;height:900px;border:1px solid var(--line);border-radius:12px;margin-top:18px;background:var(--bg);display:none}
-.note{background:#13203d;border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:var(--mut);font-size:14px}
-footer{margin:80px 0 40px;color:var(--mut);font-size:14px;border-top:1px solid var(--line);padding-top:20px}
-</style></head><body>
+<meta name="theme-color" content="#090D18">
+<meta property="og:title" content="dpdp-ready · Find DPDP Act gaps in your code">
+<meta property="og:description" content="Open-source scanner for India's Digital Personal Data Protection Act, 2023. Try it in your browser: nothing is uploaded.">
+<meta property="og:image" content="https://aakash-1803.github.io/dpdp-ready/assets/social-preview.png">
+<meta property="og:url" content="https://aakash-1803.github.io/dpdp-ready/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23090D18'/%3E%3Cpath d='M16 5l9 4v6c0 6-4 10-9 12-5-2-9-6-9-12V9z' fill='none' stroke='%23FF9933' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
+<script>document.documentElement.classList.add("js")</script>
+</head><body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3m-4 4 3 3m-5-1 2 2"/></symbol>
+  <symbol id="i-log" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="17" r="3"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.6 10.6 6.8-3.2m-6.8 6 6.8 3.2"/></symbol>
+  <symbol id="i-child" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="3"/><path d="M8 21v-5l-3-3 3-3h8l3 3-3 3v5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4m0 4h.01"/></symbol>
+  <symbol id="i-seed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/><path d="M9 3v18"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></symbol>
+</svg>
+
+<header class="nav" id="nav"><div class="w">
+  <a class="logo" href="#top">dpdp<span>-</span>ready</a>
+  <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <nav class="links" id="links" aria-label="Main">
+    <a href="#try">Try it</a><a href="#checks">Checks</a><a href="#how">How it works</a><a href="#ci">CI</a>
+    <a href="sample-report.html">Sample report</a>
+    <a class="gh" href="https://github.com/Aakash-1803/dpdp-ready"><svg width="17" height="17"><use href="#i-gh"/></svg>GitHub</a>
+  </nav>
+</div></header>
+
+<main id="top">
 <div class="w">
-<nav><b>dpdp<span>-</span>ready</b><div><a href="#try">Try it</a><a href="#checks">Checks</a><a href="#ci">CI</a><a href="sample-report.html">Sample report</a><a href="https://github.com/Aakash-1803/dpdp-ready">GitHub</a></div></nav>
+  <section class="hero">
+    <div class="grid-bg" aria-hidden="true"></div>
+    <div>
+      <div class="badge rv"><i></i><span id="deadline">Most DPDP obligations apply from mid-May 2027</span></div>
+      <h1 class="rv" style="--d:.05s">Is your app ready for <em>India's DPDP Act?</em></h1>
+      <p class="lead rv" style="--d:.1s">An open-source scanner that finds the personal data in your schemas, code and dependencies, and shows where you're likely to break the Digital Personal Data Protection Act, 2023, with the exact section and a fix.</p>
+      <div class="cta rv" style="--d:.15s">
+        <a class="btn p" href="#try">Try it in your browser <svg><use href="#i-arrow"/></svg></a>
+        <a class="btn s" href="sample-report.html">See a sample report</a>
+      </div>
+      <div class="cmd rv" style="--d:.2s"><b>$</b><code id="install">pip install git+https://github.com/Aakash-1803/dpdp-ready</code>
+        <button class="copy" data-copy="install" type="button">copy</button></div>
+    </div>
 
-<section class="hero">
-  <h1>Is your app ready for<br><em>India's DPDP Act?</em></h1>
-  <p>A free, open-source scanner that reads your schemas, code and dependencies, finds the personal data you hold, and shows where you're likely to break the Digital Personal Data Protection Act, 2023, with the exact section and a fix.</p>
-  <div class="cmd"><i>$</i> pip install git+https://github.com/Aakash-1803/dpdp-ready &amp;&amp; dpdp-ready scan .</div>
-  <div class="btns"><a class="btn" href="#try">Try it in your browser</a><a class="btn g" href="sample-report.html">See a sample report</a></div>
-  <div class="demo"><img src="demo.gif" alt="Terminal recording of dpdp-ready scanning a demo food-delivery app"></div>
-</section>
+    <div class="card rv" style="--d:.15s" aria-label="Example result: the demo app scores 12 out of 100">
+      <div class="rc-top">
+        <div class="ring" id="ring" data-score="12">
+          <svg viewBox="0 0 110 110" aria-hidden="true"><circle class="track" cx="55" cy="55" r="46"/><circle class="val" cx="55" cy="55" r="46"/></svg>
+          <div class="num"><span id="ringnum">0</span><small>/ 100</small></div>
+        </div>
+        <div><h3>High risk</h3><p>examples/quickbite · 23 personal-data fields · node, express, prisma</p></div>
+      </div>
+      <div class="rf rv" style="--d:.35s"><span class="sev crit">crit</span><div>Aadhaar, PAN and bank details stored without encryption<code>prisma/schema.prisma:18 · s.8(5)</code></div></div>
+      <div class="rf rv" style="--d:.45s"><span class="sev high">high</span><div>Phone numbers and emails written to logs<code>src/routes/auth.js:10 · s.8(5)</code></div></div>
+      <div class="rf rv" style="--d:.55s"><span class="sev high">high</span><div>No consent records found<code>s.6(1), 6(4), 6(10)</code></div></div>
+      <div class="rf rv" style="--d:.65s"><span class="sev med">med</span><div>5 third parties may receive personal data<code>Firebase, Mixpanel, Razorpay, Sentry, Twilio</code></div></div>
+    </div>
+  </section>
 
-<h2>Why now</h2>
-<p class="sub">The DPDP Rules, 2025 were notified in November 2025. Most obligations apply from mid-May 2027. Penalties in the Act's Schedule go up to ₹250 crore for failing to protect personal data. If your product stores a name, phone number or address, it's in scope.</p>
+  <div class="stats rv">
+    <div><b>13</b><span>DPDP obligations checked</span></div>
+    <div><b>₹250 cr</b><span>maximum penalty for security lapses</span></div>
+    <div><b>13</b><span>ORMs and schema formats understood</span></div>
+    <div><b>0 bytes</b><span>uploaded by the browser demo</span></div>
+  </div>
 
-<h2 id="checks">What it checks</h2>
-<p class="sub">13 checks, each mapped to a section of the Act.</p>
-<div class="grid">
-  <div class="c"><span class="s">s.8(5) · up to ₹250 cr</span><h3>Unprotected identifiers</h3><p>Aadhaar, PAN, bank, card, UPI, health and biometric columns with no sign of encryption.</p></div>
-  <div class="c"><span class="s">s.8(5)</span><h3>Plain-text passwords &amp; PII in logs</h3><p>Password columns without hashing; phone, email, Aadhaar or OTP values written to logs.</p></div>
-  <div class="c"><span class="s">s.8(5)</span><h3>Real IDs in your repo</h3><p>Seed and fixture files with Aadhaar numbers that pass the Verhoeff checksum, valid GSTINs, PANs and UPI IDs.</p></div>
-  <div class="c"><span class="s">s.5, s.6</span><h3>Notice &amp; consent</h3><p>No privacy notice, no Indian-language version, no consent records you could use as proof.</p></div>
-  <div class="c"><span class="s">s.8(7), s.12</span><h3>Erasure &amp; retention</h3><p>No delete-my-data flow, "soft delete" that keeps the data, no purge job.</p></div>
-  <div class="c"><span class="s">s.8(2), s.11</span><h3>Third parties</h3><p>Analytics, SMS, payments and AI SDKs that receive personal data and need contracts and disclosure.</p></div>
-  <div class="c"><span class="s">s.9 · up to ₹200 cr</span><h3>Children's data</h3><p>Minor and guardian signals, especially alongside tracking or ad SDKs.</p></div>
-  <div class="c"><span class="s">s.8(6), 8(9), 13</span><h3>Breach, grievance, access</h3><p>No breach runbook, no grievance contact, no data-access summary.</p></div>
+  <section class="sec" aria-labelledby="see">
+    <div class="center"><div class="k rv">See it run</div><h2 id="see" class="rv">One command, a clear to-do list</h2>
+    <p class="sub rv">It reads the whole project, lists the personal data it found, and turns gaps into findings with evidence and a fix.</p></div>
+    <div class="term rv">
+      <img src="demo.gif" alt="Terminal recording of dpdp-ready scanning a demo food-delivery app and printing findings" loading="lazy" width="920" height="560"></div>
+  </section>
+
+  <section class="sec" id="checks" aria-labelledby="checks-h">
+    <div class="k rv">What it checks</div><h2 id="checks-h" class="rv">13 checks, mapped to the Act</h2>
+    <p class="sub rv">Every finding names the section of the DPDP Act, 2023, the evidence in your code, and a fix you can ship.</p>
+    <div class="bento">
+      <article class="c big rv"><span class="tag crit">critical · s.8(5)</span><div class="ic"><svg><use href="#i-lock"/></svg></div>
+        <h3>Sensitive IDs without encryption</h3><p>Aadhaar, PAN, bank, card, UPI, health and biometric columns stored as plain text. If the database leaks, they leak as-is.</p>
+<pre class="diff"><span class="del">- aadhaarNumber  String</span>
+<span class="add">+ aadhaarEnc     Bytes   // encrypted in the app</span>
+<span class="add">+ aadhaarLast4   String  // for display only</span></pre></article>
+      <article class="c rv" style="--d:.05s"><span class="tag crit">s.8(5)</span><div class="ic"><svg><use href="#i-key"/></svg></div><h3>Passwords without a hash</h3><p>Password columns with no bcrypt, scrypt or argon2 in sight.</p></article>
+      <article class="c rv" style="--d:.1s"><span class="tag high">s.8(5)</span><div class="ic"><svg><use href="#i-log"/></svg></div><h3>Personal data in logs</h3><p>Phones, emails, IDs and OTPs printed to log lines.</p></article>
+      <article class="c rv" style="--d:.05s"><span class="tag high">s.8(5)</span><div class="ic"><svg><use href="#i-seed"/></svg></div><h3>Real IDs in your repo</h3><p>Seed files with Aadhaar numbers that pass the Verhoeff checksum, valid GSTINs, PANs.</p></article>
+      <article class="c rv" style="--d:.1s"><span class="tag high">s.6</span><div class="ic"><svg><use href="#i-check"/></svg></div><h3>Consent records</h3><p>Per purpose, withdrawable, and provable.</p></article>
+      <article class="c rv"><span class="tag high">s.5</span><div class="ic"><svg><use href="#i-doc"/></svg></div><h3>Privacy notice</h3><p>A notice, and a version in an Indian language.</p></article>
+      <article class="c rv" style="--d:.05s"><span class="tag high">s.8(7), 12</span><div class="ic"><svg><use href="#i-trash"/></svg></div><h3>Erasure</h3><p>Delete-my-data that really deletes, not a soft-delete flag.</p></article>
+      <article class="c rv" style="--d:.1s"><span class="tag med">s.8(7)(a)</span><div class="ic"><svg><use href="#i-clock"/></svg></div><h3>Retention</h3><p>A purge job, so data isn't kept forever.</p></article>
+      <article class="c rv" style="--d:.15s"><span class="tag med">s.8(2), 11</span><div class="ic"><svg><use href="#i-share"/></svg></div><h3>Third parties</h3><p>Analytics, SMS, payments and AI SDKs that receive data.</p></article>
+      <article class="c rv"><span class="tag crit">s.9</span><div class="ic"><svg><use href="#i-child"/></svg></div><h3>Children's data</h3><p>Parental consent, and no tracking or targeted ads.</p></article>
+      <article class="c rv" style="--d:.05s"><span class="tag med">s.8(9), 13</span><div class="ic"><svg><use href="#i-chat"/></svg></div><h3>Grievance contact</h3><p>Someone users can reach about their data.</p></article>
+      <article class="c rv" style="--d:.1s"><span class="tag low">s.11</span><div class="ic"><svg><use href="#i-down"/></svg></div><h3>Data access</h3><p>A summary of a user's data and who it was shared with.</p></article>
+      <article class="c rv" style="--d:.15s"><span class="tag low">s.8(6)</span><div class="ic"><svg><use href="#i-alert"/></svg></div><h3>Breach response</h3><p>A runbook for telling the Board and affected users.</p></article>
+    </div>
+  </section>
+
+  <section class="sec" id="how" aria-labelledby="how-h">
+    <div class="k rv">How it works</div><h2 id="how-h" class="rv">Scan, read, fix</h2>
+    <p class="sub rv">No account, no upload, no dependencies. It runs on your machine or in CI.</p>
+    <div class="steps">
+      <div class="step rv"><h3>Scan</h3><p>Point it at a project. It reads schemas, models, code, seed data and dependency files.</p>
+<pre>$ dpdp-ready scan . --html report.html</pre></div>
+      <div class="step rv" style="--d:.08s"><h3>Read</h3><p>Get a 0-100 readiness score and findings, each with the section of the Act and evidence.</p>
+<pre>CRITICAL  Sensitive identifiers stored
+          without visible encryption
+  → prisma/schema.prisma:18</pre></div>
+      <div class="step rv" style="--d:.16s"><h3>Fix</h3><p>Generate first drafts: a privacy notice (English or Hindi), a consent ledger and an erasure endpoint.</p>
+<pre>$ dpdp-ready generate notice . --lang hi</pre></div>
+    </div>
+  </section>
+
+  <section class="sec" id="try" aria-labelledby="try-h">
+    <div class="k rv">Try it</div><h2 id="try-h" class="rv">Scan a schema in your browser</h2>
+    <p class="sub rv">Pick an example or paste your own. The scanner runs inside this page (Python via Pyodide), so your code never leaves your machine.</p>
+    <div class="demo rv">
+      <div class="ex" role="group" aria-label="Examples">
+        <button class="chip" type="button" data-ex="node" aria-pressed="true">Node · Prisma</button>
+        <button class="chip" type="button" data-ex="django" aria-pressed="false">Django</button>
+        <button class="chip" type="button" data-ex="rails" aria-pressed="false">Rails</button>
+        <button class="chip" type="button" data-ex="sql" aria-pressed="false">SQL</button>
+        <button class="chip" type="button" data-ex="mongo" aria-pressed="false">Mongoose</button>
+        <button class="chip" type="button" data-ex="java" aria-pressed="false">Java / JPA</button>
+      </div>
+      <div class="row">
+        <div><label for="kind">Schema or model file</label>
+          <select id="kind">
+            <option value="schema.prisma">Prisma (schema.prisma)</option>
+            <option value="schema.sql">SQL (CREATE TABLE)</option>
+            <option value="models.py">Django / SQLAlchemy / SQLModel (models.py)</option>
+            <option value="user.model.js">Mongoose / Sequelize (model.js)</option>
+            <option value="schema.rb">Rails (schema.rb)</option>
+            <option value="create_users_table.php">Laravel migration (.php)</option>
+            <option value="User.java">JPA entity (.java)</option>
+          </select>
+          <textarea id="code" spellcheck="false" aria-label="Schema code"></textarea></div>
+        <div><label for="depkind">Dependencies (optional)</label>
+          <select id="depkind"><option value="package.json">package.json</option><option value="requirements.txt">requirements.txt</option></select>
+          <textarea id="deps" spellcheck="false" aria-label="Dependency file"></textarea></div>
+      </div>
+      <div class="run"><button class="btn p" id="run" type="button">Scan <svg><use href="#i-arrow"/></svg></button><span id="status" role="status" aria-live="polite"></span></div>
+      <p class="note"><svg><use href="#i-info"/></svg><span>The browser demo sees only what you paste, so findings like "no consent records" or "no erasure flow" depend on code that isn't here. Run the CLI on the whole repo for a real result.</span></p>
+      <iframe id="out" title="Scan report"></iframe>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="rep-h">
+    <div class="split">
+      <div>
+        <div class="k rv">The report</div><h2 id="rep-h" class="rv">A report you can hand to your team</h2>
+        <p class="sub rv">One HTML file: the score, every personal-data field with its sensitivity, findings with evidence, and the penalty band from the Act's Schedule. Also JSON and Markdown.</p>
+        <ul class="list rv">
+          <li><svg><use href="#i-ok"/></svg><span><b>Never prints a full identifier.</b> Aadhaar, PAN and phone values are masked.</span></li>
+          <li><svg><use href="#i-ok"/></svg><span><b>Checksum-validated.</b> Aadhaar via Verhoeff, GSTIN via mod-36, so fewer false alarms.</span></li>
+          <li><svg><use href="#i-ok"/></svg><span><b>Works with your stack:</b> Prisma, Drizzle, TypeORM, Mongoose, Sequelize, Django, SQLAlchemy, SQLModel, Rails, Laravel, JPA, GORM and plain SQL.</span></li>
+        </ul>
+      </div>
+      <a class="shot rv" href="sample-report.html"><img src="assets/report.png" alt="Sample HTML report with a score ring, personal data table and findings" loading="lazy" width="1200" height="820"><span>Open sample report →</span></a>
+    </div>
+  </section>
+
+  <section class="sec" id="ci" aria-labelledby="ci-h">
+    <div class="split">
+      <div class="code rv"><div class="term-bar"><i></i><i></i><i></i><span>.github/workflows/dpdp.yml</span></div>
+<pre><span class="y">name:</span> dpdp
+<span class="y">on:</span> [pull_request]
+<span class="y">jobs:</span>
+  <span class="y">scan:</span>
+    <span class="y">runs-on:</span> ubuntu-latest
+    <span class="y">permissions:</span> { pull-requests: write }
+    <span class="y">steps:</span>
+      - <span class="y">uses:</span> actions/checkout@v4
+      - <span class="y">uses:</span> <span class="g">Aakash-1803/dpdp-ready@v0</span>
+        <span class="y">with:</span>
+          <span class="y">fail-under:</span> 60  <span class="m"># optional</span></pre></div>
+      <div>
+        <div class="k rv">Continuous checks</div><h2 id="ci-h" class="rv">Catch new gaps in every pull request</h2>
+        <p class="sub rv">The GitHub Action posts one comment on each PR with the score and findings, updates it on every push, and writes the job summary.</p>
+        <ul class="list rv">
+          <li><svg><use href="#i-ok"/></svg><span>Fail the build below a score with <code>fail-under</code>, or on any critical finding with <code>--fail-on critical</code>.</span></li>
+          <li><svg><use href="#i-ok"/></svg><span>Works in any CI: <code>pip install</code> and run one command.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="final rv" aria-labelledby="final-h">
+    <h2 id="final-h">Find your gaps <span class="grad">before mid-May 2027</span></h2>
+    <p class="sub">Free and open source under the MIT licence.</p>
+    <div class="cta"><a class="btn p" href="#try">Try it in your browser <svg><use href="#i-arrow"/></svg></a>
+      <a class="btn s" href="https://github.com/Aakash-1803/dpdp-ready"><svg><use href="#i-gh"/></svg>Star on GitHub</a></div>
+  </section>
 </div>
+</main>
 
-<h2>It also writes the first draft of the fixes</h2>
-<div class="grid steps">
-  <div class="c"><h3>Privacy notice</h3><p>English and Hindi drafts, filled with the data categories and processors found in your code.</p></div>
-  <div class="c"><h3>Consent ledger</h3><p>A Prisma or SQL table: one record per user, per purpose, per notice version.</p></div>
-  <div class="c"><h3>Erasure endpoint</h3><p>An Express or FastAPI delete-my-data route that anonymises what law requires you to keep.</p></div>
-</div>
+<footer><div class="w">
+  <div><a class="logo" href="#top">dpdp<span>-</span>ready</a>
+    <p>A static-analysis helper: it can miss things and flag false positives, and it is not legal advice. Section numbers refer to the Digital Personal Data Protection Act, 2023 (No. 22 of 2023). Built by <a href="https://github.com/Aakash-1803">Aakash</a>.</p></div>
+  <nav aria-label="Footer"><a href="https://github.com/Aakash-1803/dpdp-ready">GitHub</a><a href="sample-report.html">Sample report</a><a href="https://github.com/Aakash-1803/dpdp-ready/blob/main/LICENSE">MIT licence</a></nav>
+</div></footer>
 
-<h2 id="try">Try it in your browser</h2>
-<p class="sub">Paste a schema. The scanner runs entirely in this page (Python via Pyodide), so your code never leaves your machine.</p>
-<div class="row">
-  <div><label for="kind">File type</label>
-    <select id="kind">
-      <option value="schema.prisma">Prisma (schema.prisma)</option>
-      <option value="schema.sql">SQL (CREATE TABLE)</option>
-      <option value="models.py">Django / SQLAlchemy / SQLModel (models.py)</option>
-      <option value="user.model.js">Mongoose / Sequelize (model.js)</option>
-      <option value="schema.rb">Rails (schema.rb)</option>
-      <option value="create_users_table.php">Laravel migration (.php)</option>
-      <option value="User.java">JPA entity (.java)</option>
-    </select><br><br>
-    <textarea id="code" spellcheck="false"></textarea></div>
-  <div><label for="deps">Dependencies (optional): package.json or requirements.txt</label>
-    <select id="depkind"><option value="package.json">package.json</option><option value="requirements.txt">requirements.txt</option></select><br><br>
-    <textarea id="deps" spellcheck="false"></textarea></div>
-</div>
-<p><button class="btn" id="run" style="border:0;cursor:pointer">Scan</button><span id="status"></span></p>
-<p class="note">The browser demo sees only what you paste, so findings like "no consent records" or "no erasure flow" depend on code that isn't here. Run the CLI on the full repo for a real result.</p>
-<iframe id="out" title="Scan report"></iframe>
-
-<h2 id="ci">Run it on every pull request</h2>
-<pre>name: dpdp
-on: [pull_request]
-jobs:
-  scan:
-    runs-on: ubuntu-latest
-    permissions: { pull-requests: write }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: Aakash-1803/dpdp-ready@v0
-        with:
-          fail-under: 60    # optional: fail the check below this score</pre>
-<p class="sub">Posts a single comment on the PR with the score and findings, and writes the job summary.</p>
-
-<footer>dpdp-ready is MIT-licensed. It is a static-analysis helper: it can miss things and flag false positives, and it is not legal advice. Section numbers refer to the Digital Personal Data Protection Act, 2023 (No. 22 of 2023).</footer>
-</div>
-<script src="https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js"></script>
-<script>
-const SAMPLE = {
-"schema.prisma": `model User {
-  id            String   @id @default(cuid())
-  fullName      String
-  phone         String   @unique
-  email         String?
-  password      String
-  aadhaarNumber String?
-  panNumber     String?
-  lastLatitude  Float?
-  deletedAt     DateTime?
-}
-
-model Order {
-  id              String @id
-  userId          String
-  deliveryAddress String
-  phone           String
-}`,
-"schema.sql": `CREATE TABLE customers (
-  id BIGSERIAL PRIMARY KEY,
-  full_name TEXT NOT NULL,
-  mobile TEXT NOT NULL,
-  pan_number TEXT,
-  bank_account TEXT,
-  created_at TIMESTAMPTZ DEFAULT now()
-);`,
-"models.py": `from django.db import models
-
-class Patient(models.Model):
-    full_name = models.CharField(max_length=200)
-    phone = models.CharField(max_length=15)
-    date_of_birth = models.DateField()
-    blood_group = models.CharField(max_length=4)
-    aadhaar = models.CharField(max_length=12)`,
-"user.model.js": `const userSchema = new mongoose.Schema({
-  name: String,
-  email: { type: String, required: true },
-  upiId: String,
-  password: String,
-});`,
-"schema.rb": `create_table "users", force: :cascade do |t|
-  t.string "first_name"
-  t.string "phone"
-  t.string "passport_number"
-end`,
-"create_users_table.php": `Schema::create('users', function (Blueprint $table) {
-    $table->id();
-    $table->string('name');
-    $table->string('email')->unique();
-    $table->string('aadhaar_number')->nullable();
-});`,
-"User.java": `@Entity
-public class User {
-    @Id private Long id;
-    private String fullName;
-    private String mobileNumber;
-    private String panNumber;
-}`};
-const DEPS = {"package.json": `{
-  "dependencies": {
-    "mixpanel": "^0.18.0",
-    "twilio": "^5.0.0",
-    "razorpay": "^2.9.0"
-  }
-}`, "requirements.txt": "django\nsentry-sdk\nopenai\n"};
-const $ = id => document.getElementById(id);
-$("code").value = SAMPLE["schema.prisma"]; $("deps").value = DEPS["package.json"];
-$("kind").onchange = () => { $("code").value = SAMPLE[$("kind").value]; };
-$("depkind").onchange = () => { $("deps").value = DEPS[$("depkind").value]; };
-let py = null;
-async function boot() {
-  $("status").textContent = "Loading Python in your browser (first time takes a few seconds)…";
-  py = await loadPyodide();
-  const files = await (await fetch("pkg/files.json")).json();
-  py.FS.mkdirTree("/pkg/dpdp_ready");
-  for (const f of files) py.FS.writeFile("/pkg/dpdp_ready/" + f, await (await fetch("pkg/dpdp_ready/" + f)).text());
-  py.runPython("import sys; sys.path.insert(0, '/pkg')");
-}
-$("run").onclick = async () => {
-  try {
-    if (!py) await boot();
-    $("status").textContent = "Scanning…";
-    py.globals.set("SRC", $("code").value); py.globals.set("FN", $("kind").value);
-    py.globals.set("DEPS", $("deps").value); py.globals.set("DFN", $("depkind").value);
-    const html = py.runPython(`
-import os, shutil
-from dpdp_ready.scanner import scan
-from dpdp_ready import checks, report
-shutil.rmtree('/proj', ignore_errors=True); os.makedirs('/proj')
-open('/proj/' + FN, 'w').write(SRC)
-if DEPS.strip(): open('/proj/' + DFN, 'w').write(DEPS)
-facts = scan('/proj'); facts.root = 'your-paste'
-fs = checks.run(facts)
-report.to_html(facts, fs, checks.score(fs))`);
-    $("out").style.display = "block"; $("out").srcdoc = html;
-    $("status").textContent = "Done. Nothing left your browser.";
-  } catch (e) { $("status").textContent = "Error: " + e; }
-};
-</script>
+<script src="assets/app.js"></script>
 </body></html>

@@ -151,6 +151,19 @@ them could be traced to real code. It is still pattern-based: please open an iss
 - More notice languages from the Eighth Schedule
 - VS Code extension
 
+## Website
+
+The project site (with the in-browser demo) lives in `site/` and is published to GitHub Pages by
+`.github/workflows/pages.yml` on every push to `main`. It is plain HTML, CSS and JavaScript with no build
+tools: fonts are stored in `site/assets/fonts/` (SIL Open Font License), and Pyodide is loaded only when
+someone runs a scan. To preview it locally:
+
+```
+python scripts/build_site.py              # copies the package, demo GIF, images and a fresh sample report into site/
+python -m http.server 8000 --directory site
+# open http://localhost:8000
+```
+
 ## Development
 
 ```

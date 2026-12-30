@@ -9,11 +9,17 @@ os.makedirs(pkg)
 files = sorted(f for f in os.listdir(os.path.join(ROOT, "src", "dpdp_ready")) if f.endswith(".py"))
 for f in files:
     shutil.copy(os.path.join(ROOT, "src", "dpdp_ready", f), pkg)
-json.dump(files, open(os.path.join(site, "pkg", "files.json"), "w"))
+with open(os.path.join(site, "pkg", "files.json"), "w", encoding="utf-8") as fh:
+    json.dump(files, fh)
 shutil.copy(os.path.join(ROOT, "docs", "demo.gif"), site)
+for img in ("report.png", "social-preview.png"):
+    shutil.copy(os.path.join(ROOT, "docs", img), os.path.join(site, "assets", img))
 env = dict(os.environ, PYTHONPATH=os.path.join(ROOT, "src"))
 subprocess.run([sys.executable, "-m", "dpdp_ready", "scan", "examples/quickbite", "--html", "site/sample-report.html"],
                cwd=ROOT, env=env, check=True, stdout=subprocess.DEVNULL)
 p = os.path.join(site, "sample-report.html")
-open(p, "w", encoding="utf-8").write(open(p, encoding="utf-8").read().replace(ROOT + "/", ""))
+with open(p, encoding="utf-8") as fh:  # read fully before reopening for writing (that truncates)
+    html = fh.read().replace(ROOT + "/", "")
+with open(p, "w", encoding="utf-8") as fh:
+    fh.write(html)
 print("site built:", site)

@@ -77,7 +77,7 @@ def to_json(facts, findings, sc):
     return json.dumps(to_dict(facts, findings, sc), indent=2, ensure_ascii=False)
 
 
-SEV_COL = {"critical": "#e5484d", "high": "#f76b15", "medium": "#ffb224", "low": "#3e9bf5"}
+SEV_COL = {"critical": "#F0506E", "high": "#FF7A45", "medium": "#F5B83D", "low": "#5AA9FF"}
 
 
 def to_html(facts, findings, sc):
@@ -114,26 +114,26 @@ def to_html(facts, findings, sc):
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DPDP readiness · {e(name)}</title>
 <style>
-:root{{--bg:#0b1020;--card:#121a30;--line:#22305a;--fg:#e8ecf8;--mut:#93a0c4}}
-*{{box-sizing:border-box}}body{{margin:0;font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}}
+:root{{--bg:#090D18;--card:#0F1526;--line:#222C47;--fg:#ECEFF7;--mut:#8C97B4}}
+*{{box-sizing:border-box}}body{{margin:0;font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}}
 .wrap{{max-width:1040px;margin:0 auto;padding:40px 24px 80px}}
 .top{{display:flex;gap:32px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:28px}}
-.ring{{--p:{sc};width:150px;height:150px;border-radius:50%;background:conic-gradient({ring} calc(var(--p)*1%),#1c2647 0);display:grid;place-items:center;flex:none}}
+.ring{{--p:{sc};width:150px;height:150px;border-radius:50%;background:conic-gradient({ring} calc(var(--p)*1%),#1C2540 0);display:grid;place-items:center;flex:none}}
 .ring>div{{width:122px;height:122px;border-radius:50%;background:var(--bg);display:grid;place-items:center;text-align:center}}
 .ring b{{font-size:40px;line-height:1}}.ring span{{font-size:12px;color:var(--mut)}}
-h1{{margin:0 0 6px;font-size:28px}}h2{{margin:40px 0 14px;font-size:19px}}
+h1{{margin:0 0 6px;font-size:28px;letter-spacing:-.02em}}h2{{margin:40px 0 14px;font-size:19px}}
 .meta{{color:var(--mut);font-size:14px}}.pill{{display:inline-block;margin:10px 8px 0 0;padding:4px 10px;border-radius:99px;border:1px solid var(--c);color:var(--c);font-weight:600;font-size:13px}}
 .chip{{display:inline-block;margin:0 8px 8px 0;padding:6px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:14px}}
-.chip.high{{border-color:#5a2230}}.chip b{{margin-left:6px}}
+.chip.high{{border-color:#5A2236}}.chip b{{margin-left:6px}}
 table{{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:14px}}
 th,td{{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}}th{{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}}
 .loc{{color:var(--mut);font-family:ui-monospace,monospace;font-size:12px}}code{{font-family:ui-monospace,SFMono-Regular,monospace;font-size:13px}}
-.dot{{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}}.dot.high{{background:#e5484d}}.dot.medium{{background:#ffb224}}.dot.low{{background:#3e9bf5}}
+.dot{{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}}.dot.high{{background:#F0506E}}.dot.medium{{background:#F5B83D}}.dot.low{{background:#5AA9FF}}
 .finding{{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:18px 20px;margin:0 0 14px}}
 .finding header{{display:flex;gap:12px;align-items:center;flex-wrap:wrap}}.finding h3{{margin:0;font-size:17px;flex:1}}
-.sev{{background:var(--c);color:#0b1020;font-weight:700;font-size:11px;text-transform:uppercase;padding:3px 8px;border-radius:6px}}
+.sev{{background:var(--c);color:#090D18;font-weight:700;font-size:11px;text-transform:uppercase;padding:3px 8px;border-radius:6px}}
 .id{{color:var(--mut);font-size:12px;font-family:ui-monospace,monospace}}.sec{{color:var(--c);margin:6px 0 4px;font-weight:600;font-size:14px}}
-.ev{{margin:8px 0;padding-left:18px;color:var(--mut)}}.fix{{background:#0e1630;border-radius:8px;padding:10px 12px}}.fix b{{color:#46c37b;margin-right:6px}}
+.ev{{margin:8px 0;padding-left:18px;color:var(--mut)}}.fix{{background:#151D33;border-radius:8px;padding:10px 12px}}.fix b{{color:#3DD68C;margin-right:6px}}
 .pen{{color:var(--mut);font-size:13px;margin:8px 0 0}}ul.tp li{{margin:4px 0}}
 @media(max-width:600px){{.loc{{display:none}}h1{{font-size:22px}}td,th{{padding:8px}}}}
 footer{{margin-top:44px;color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding-top:16px}}

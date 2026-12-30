@@ -14,3 +14,5 @@ site/sample-report.html
 dpdp-report.*
 .DS_Store
 .env
+site/assets/report.png
+site/assets/social-preview.png
