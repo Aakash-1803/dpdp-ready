@@ -2,6 +2,7 @@
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 
 MARK = "<!-- dpdp-ready -->"
@@ -19,9 +20,15 @@ def call(url, method="GET", data=None):
         return json.loads(r.read() or b"null")
 
 
-existing = next((c for c in call(api + "?per_page=100") if MARK in (c.get("body") or "")), None)
-if existing:
-    call(existing["url"], "PATCH", {"body": body})
-else:
-    call(api, "POST", {"body": body})
-print("PR comment updated" if existing else "PR comment posted")
+try:
+    existing = next((c for c in call(api + "?per_page=100") if MARK in (c.get("body") or "")), None)
+    if existing:
+        call(existing["url"], "PATCH", {"body": body})
+    else:
+        call(api, "POST", {"body": body})
+    print("PR comment updated" if existing else "PR comment posted")
+except urllib.error.HTTPError as e:
+    # Pull requests from forks get a read-only token. Don't fail the job over a comment:
+    # the result is still in the job summary.
+    print(f"::warning::Could not comment on the PR (HTTP {e.code}). Give the job "
+          f"'permissions: pull-requests: write'. The report is in the job summary.")

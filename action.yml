@@ -31,9 +31,10 @@ runs:
       run: pip install --quiet "${{ github.action_path }}"
     - id: scan
       shell: bash
+      env:
+        SCAN_PATH: ${{ inputs.path }}
       run: |
-        set +e
-        dpdp-ready scan "${{ inputs.path }}" --no-color \
+        dpdp-ready scan "$SCAN_PATH" --no-color \
           --json dpdp-report.json --html dpdp-report.html --markdown dpdp-report.md
         score=$(python -c "import json;print(json.load(open('dpdp-report.json'))['score'])")
         echo "score=$score" >> "$GITHUB_OUTPUT"
@@ -47,8 +48,11 @@ runs:
       run: python "${{ github.action_path }}/scripts/pr_comment.py" dpdp-report.md
     - if: inputs.fail-under != '0'
       shell: bash
+      env:
+        SCORE: ${{ steps.scan.outputs.score }}
+        FAIL_UNDER: ${{ inputs.fail-under }}
       run: |
-        if [ "${{ steps.scan.outputs.score }}" -lt "${{ inputs.fail-under }}" ]; then
-          echo "::error::DPDP readiness ${{ steps.scan.outputs.score }} is below ${{ inputs.fail-under }}"
+        if [ "$SCORE" -lt "$FAIL_UNDER" ]; then
+          echo "::error::DPDP readiness $SCORE is below $FAIL_UNDER"
           exit 1
         fi

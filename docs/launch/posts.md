@@ -17,7 +17,7 @@ dependencies and tells you:
 It also drafts a privacy notice (English + Hindi), a consent table and a delete-my-data endpoint.
 
 Try it in the browser (nothing uploaded): [link]
-`pip install dpdp-ready` · GitHub: [link]
+`pip install git+https://github.com/GITHUB_REPO` · GitHub: [link]
 
 It's pattern-based and not legal advice, so false positives are possible. Feedback very welcome.
 

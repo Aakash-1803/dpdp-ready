@@ -9,3 +9,8 @@ report.json
 site/pkg/
 site/demo.gif
 site/sample-report.html
+.pytest_cache/
+*.pyc
+dpdp-report.*
+.DS_Store
+.env

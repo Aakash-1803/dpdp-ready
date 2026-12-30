@@ -8,9 +8,11 @@ you hold, what is unprotected, and which obligations (notice, consent, erasure, 
 processors) have no trace in your code. It also generates the first drafts of the fixes.
 
 ```
-pip install dpdp-ready
+pip install git+https://github.com/GITHUB_REPO
 dpdp-ready scan . --html report.html
 ```
+
+Needs Python 3.9 or newer. No other dependencies. Works on Linux, macOS and Windows.
 
 ![dpdp-ready scanning a demo app](docs/demo.gif)
 
@@ -95,6 +97,17 @@ The notice draft is filled with the data categories and processors found in your
 
 Outputs: terminal, `--html`, `--json` (or `--json -` for stdout), `--markdown` (for PR comments).
 
+Other options:
+
+| Option | What it does |
+|---|---|
+| `--exclude GLOB` | Skip files or folders, e.g. `--exclude legacy --exclude "*.sql"` (repeatable) |
+| `--fail-under SCORE` | Exit with code 1 if the score is below `SCORE` |
+| `--fail-on SEVERITY` | Exit with code 1 if any finding is `critical`, `high`, `medium` or `low` (that level or worse) |
+| `--verbose` | Show every piece of evidence, not just the first four |
+
+Exit codes: `0` ok, `1` a `--fail-under` / `--fail-on` gate failed, `2` bad folder or a report could not be written.
+
 ## Use in CI
 
 The GitHub Action posts one comment on each pull request (updated on every push) and writes the job summary:
@@ -114,7 +127,9 @@ jobs:
           fail-under: 60   # optional
 ```
 
-Or with any CI: `pip install dpdp-ready && dpdp-ready scan . --fail-under 60`.
+Or with any CI: `pip install git+https://github.com/GITHUB_REPO && dpdp-ready scan . --fail-on critical`.
+
+The comment step needs `permissions: pull-requests: write`. On pull requests from forks GitHub gives a read-only token, so the action skips the comment with a warning and the report stays in the job summary.
 
 ## How accurate is it?
 
@@ -128,7 +143,20 @@ them could be traced to real code. It is still pattern-based: please open an iss
 - More notice languages from the Eighth Schedule
 - VS Code extension
 
+## Development
+
+```
+git clone https://github.com/GITHUB_REPO
+cd dpdp-ready
+pip install -e ".[dev]"
+pytest
+```
+
+Ideas, false positives and new framework parsers are welcome as issues or pull requests.
+
 ## License
 
-MIT. Section references are to the Digital Personal Data Protection Act, 2023 (No. 22 of 2023);
+MIT: anyone can use, change and ship it, including inside company code, as long as they keep the
+copyright notice. That suits a developer tool meant to be dropped into many codebases and CI pipelines.
+Section references are to the Digital Personal Data Protection Act, 2023 (No. 22 of 2023);
 the Act's text is in `docs/` for reference.

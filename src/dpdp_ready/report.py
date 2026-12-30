@@ -60,7 +60,8 @@ def terminal(facts, findings, sc, color=None, verbose=False):
 def to_dict(facts, findings, sc):
     return {
         "tool": "dpdp-ready", "version": __version__, "date": date.today().isoformat(),
-        "root": facts.root, "score": sc, "grade": grade(sc),
+        # Only the folder name: a full local path (with the user's name) should not end up in shared reports.
+        "project": os.path.basename(facts.root.rstrip("/\\")) or facts.root, "score": sc, "grade": grade(sc),
         "summary": {"files": facts.files_scanned, "schema_fields": facts.all_fields,
                     "personal_data_fields": len(facts.fields), "stack": sorted(facts.stack)},
         "personal_data": [{"field": f"{f.model}.{f.name}", "category": f.category, "label": f.label,
@@ -108,7 +109,7 @@ def to_html(facts, findings, sc):
     tp = "".join(f"<li>{e(k)} <span class=loc>{e(v)}</span></li>" for k, v in sorted(facts.third_parties.items()))
     pills = "".join(f'<span class="pill" style="--c:{SEV_COL[s]}">{counts[s]} {s}</span>'
                     for s in ("critical", "high", "medium", "low") if counts[s])
-    name = os.path.basename(facts.root.rstrip("/")) or facts.root
+    name = d["project"]
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DPDP readiness · {e(name)}</title>

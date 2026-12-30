@@ -126,3 +126,74 @@ def test_log_detection_ignores_words_in_strings():
                        "logger.info(`Recipient ${recipient.email} expired`)",
                        "print(f'otp for {user.phone}')"], f)
     assert [h["line"] for h in f.log_hits] == [3, 4]
+
+
+# ---------------------------------------------------------------- release-review additions
+def _mini_project(tmp_path):
+    (tmp_path / "prisma").mkdir()
+    (tmp_path / "prisma" / "schema.prisma").write_text(
+        "model User {\n  id Int @id\n  aadhaarNumber String\n  phone String\n}\n", encoding="utf-8")
+    (tmp_path / "legacy").mkdir()
+    (tmp_path / "legacy" / "old.sql").write_text(
+        "CREATE TABLE people (\n  pan_number TEXT\n);\n", encoding="utf-8")
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "app.js").write_text("console.log(user.phone)\n", encoding="utf-8")
+    return tmp_path
+
+
+def test_paths_use_forward_slashes_and_tests_skipped_for_logs(tmp_path):
+    facts = scan(str(_mini_project(tmp_path)))
+    assert all("\\" not in f.file for f in facts.fields)
+    assert any(f.file == "prisma/schema.prisma" for f in facts.fields)
+    assert not facts.log_hits  # the console.log is inside tests/
+
+
+def test_exclude_skips_folders_and_files(tmp_path):
+    root = str(_mini_project(tmp_path))
+    names = {f.name for f in scan(root).fields}
+    assert "pan_number" in names
+    names = {f.name for f in scan(root, exclude=["legacy"]).fields}
+    assert "pan_number" not in names and "aadhaarNumber" in names
+    assert not scan(root, exclude=["*.prisma", "legacy/*"]).fields
+
+
+def test_missing_folder_is_a_clear_error(tmp_path, capsys):
+    assert main(["scan", str(tmp_path / "nope")]) == 2
+    assert "not a folder" in capsys.readouterr().err
+
+
+def test_unwritable_report_path_does_not_crash(tmp_path, capsys):
+    bad = tmp_path / "no-such-dir" / "r.html"
+    assert main(["scan", DEMO, "--html", str(bad), "--no-color"]) == 2
+    assert "could not write" in capsys.readouterr().err
+
+
+def test_fail_on_severity(tmp_path):
+    root = str(_mini_project(tmp_path))
+    assert main(["scan", root, "--fail-on", "critical", "--no-color"]) == 1  # plain Aadhaar column
+    assert main(["scan", root, "--no-color"]) == 0
+
+
+def test_json_report_hides_local_path(tmp_path):
+    out = tmp_path / "r.json"
+    main(["scan", DEMO, "--json", str(out), "--no-color"])
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert data["project"] == "quickbite"
+    assert os.path.abspath(DEMO) not in out.read_text(encoding="utf-8")
+
+
+def test_html_report_escapes_field_names(tmp_path):
+    if os.name == "nt":
+        return  # '<' is not allowed in Windows file names
+    (tmp_path / "<b>x.sql").write_text("CREATE TABLE users (\n  aadhaar_number TEXT\n);\n", encoding="utf-8")
+    out = tmp_path / "r.html"
+    main(["scan", str(tmp_path), "--html", str(out), "--no-color"])
+    html_text = out.read_text(encoding="utf-8")
+    assert "&lt;b&gt;x.sql" in html_text and "<b>x.sql" not in html_text
+
+
+def test_generate_writes_files(tmp_path):
+    for args in (["consent", "--dialect", "sql"], ["erasure", "--framework", "fastapi"]):
+        out = tmp_path / "out.txt"
+        assert main(["generate", *args, "-o", str(out)]) == 0
+        assert out.read_text(encoding="utf-8").strip()

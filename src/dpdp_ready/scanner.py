@@ -1,6 +1,7 @@
 """Walks a project and collects facts: personal-data fields, identifiers found
 in data files, third-party SDKs, log lines with personal data, and signals
 (consent, erasure, retention...) that the checks turn into findings."""
+import fnmatch
 import json
 import os
 import re
@@ -423,14 +424,32 @@ MANIFESTS = {"package.json", "pyproject.toml", "composer.json", "Gemfile", "pom.
              "build.gradle.kts", "go.mod"}
 
 
-def scan(root: str) -> Facts:
+def _excluded(rel, patterns):
+    """True if a '/'-separated relative path matches one of the --exclude glob patterns.
+    A pattern matches the whole path, any parent folder, or the file name."""
+    if not patterns:
+        return False
+    parts = rel.split("/")
+    candidates = {rel, parts[-1]} | {"/".join(parts[:i]) for i in range(1, len(parts))} | set(parts[:-1])
+    return any(fnmatch.fnmatch(c, p.strip("/")) for p in patterns for c in candidates)
+
+
+def scan(root: str, exclude=()) -> Facts:
     root = os.path.abspath(root)
+    if not os.path.isdir(root):
+        raise NotADirectoryError(f"not a folder: {root}")
     facts = Facts(root=root)
+    exclude = [p.replace("\\", "/") for p in exclude or ()]
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".")]
+        rel_dir = os.path.relpath(dirpath, root).replace(os.sep, "/")
+        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".")
+                       and not _excluded(d if rel_dir == "." else f"{rel_dir}/{d}", exclude)]
         for fn in filenames:
             path = os.path.join(dirpath, fn)
-            rel = os.path.relpath(path, root)
+            # Always use '/' so path rules (tests/, /locales/) and reports work the same on Windows.
+            rel = os.path.relpath(path, root).replace(os.sep, "/")
+            if _excluded(rel, exclude):
+                continue
             ext = os.path.splitext(fn)[1].lower()
             is_manifest = fn in MANIFESTS or (fn.startswith("requirements") and ext == ".txt")
             if ext not in CODE_EXT | DATA_EXT | DOC_EXT and not is_manifest:
