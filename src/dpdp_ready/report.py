@@ -118,7 +118,7 @@ def to_html(facts, findings, sc):
 .wrap{{max-width:1040px;margin:0 auto;padding:40px 24px 80px}}
 .top{{display:flex;gap:32px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:28px}}
 .ring{{--p:{sc};width:150px;height:150px;border-radius:50%;background:conic-gradient({ring} calc(var(--p)*1%),#1c2647 0);display:grid;place-items:center;flex:none}}
-.ring div{{width:122px;height:122px;border-radius:50%;background:var(--bg);display:grid;place-items:center;text-align:center}}
+.ring>div{{width:122px;height:122px;border-radius:50%;background:var(--bg);display:grid;place-items:center;text-align:center}}
 .ring b{{font-size:40px;line-height:1}}.ring span{{font-size:12px;color:var(--mut)}}
 h1{{margin:0 0 6px;font-size:28px}}h2{{margin:40px 0 14px;font-size:19px}}
 .meta{{color:var(--mut);font-size:14px}}.pill{{display:inline-block;margin:10px 8px 0 0;padding:4px 10px;border-radius:99px;border:1px solid var(--c);color:var(--c);font-weight:600;font-size:13px}}
@@ -134,17 +134,18 @@ th,td{{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}}th{
 .id{{color:var(--mut);font-size:12px;font-family:ui-monospace,monospace}}.sec{{color:var(--c);margin:6px 0 4px;font-weight:600;font-size:14px}}
 .ev{{margin:8px 0;padding-left:18px;color:var(--mut)}}.fix{{background:#0e1630;border-radius:8px;padding:10px 12px}}.fix b{{color:#46c37b;margin-right:6px}}
 .pen{{color:var(--mut);font-size:13px;margin:8px 0 0}}ul.tp li{{margin:4px 0}}
+@media(max-width:600px){{.loc{{display:none}}h1{{font-size:22px}}td,th{{padding:8px}}}}
 footer{{margin-top:44px;color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding-top:16px}}
 </style></head><body><div class="wrap">
 <section class="top">
-  <div class="ring"><div><div><b>{sc}</b><br><span>out of 100</span></div></div></div>
+  <div class="ring"><div><p style="margin:0"><b>{sc}</b><br><span>out of 100</span></p></div></div>
   <div><h1>DPDP readiness: {e(grade(sc))}</h1>
   <div class="meta">{e(name)} · scanned {d['date']} · {facts.files_scanned} files · {len(facts.fields)} personal-data fields · stack: {e(', '.join(sorted(facts.stack)) or 'unknown')}</div>
   <div>{pills}</div></div>
 </section>
 <h2>Personal data in this project</h2>
 <div>{chips or '<p class=meta>No personal-data fields detected.</p>'}</div>
-{('<table><tr><th>Field</th><th>Type</th><th>Sensitivity</th><th>Protected</th><th>Location</th></tr>' + rows + '</table>') if rows else ''}
+{('<div style="overflow-x:auto"><table><tr><th>Field</th><th>Type</th><th>Sensitivity</th><th>Protected</th><th>Location</th></tr>' + rows + '</table></div>') if rows else ''}
 <h2>Findings</h2>
 {''.join(cards) or '<p class=meta>No findings.</p>'}
 {('<h2>Third parties receiving data</h2><ul class="tp">' + tp + '</ul>') if tp else ''}
