@@ -7,7 +7,7 @@ name = "dpdp-ready"
 version = "0.1.0"
 description = "Find DPDP Act, 2023 (India) privacy gaps in your codebase: personal data, consent, erasure, security."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 keywords = ["dpdp", "privacy", "india", "compliance", "pii", "static-analysis", "aadhaar"]

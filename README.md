@@ -12,7 +12,7 @@ pip install git+https://github.com/Aakash-1803/dpdp-ready
 dpdp-ready scan . --html report.html
 ```
 
-Needs Python 3.9 or newer. No other dependencies. Works on Linux, macOS and Windows.
+Needs Python 3.10 or newer. No other dependencies. Works on Linux, macOS and Windows.
 
 ![dpdp-ready scanning a demo app](docs/demo.gif)
 
