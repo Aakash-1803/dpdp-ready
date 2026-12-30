@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  fullName      String
+  phone         String   @unique
+  email         String?
+  password      String
+  dateOfBirth   DateTime?
+  gender        String?
+  aadhaarNumber String?  // collected for "KYC" on wallet top-ups
+  panNumber     String?
+  upiId         String?
+  fcmToken      String?
+  lastLatitude  Float?
+  lastLongitude Float?
+  deletedAt     DateTime?
+  createdAt     DateTime @default(now())
+  addresses     Address[]
+  orders        Order[]
+}
+
+model Address {
+  id        String @id @default(cuid())
+  userId    String
+  label     String
+  line1     String
+  landmark  String?
+  pincode   String
+  latitude  Float
+  longitude Float
+  user      User   @relation(fields: [userId], references: [id])
+}
+
+model Restaurant {
+  id      String @id @default(cuid())
+  name    String
+  city    String
+  gstin   String
+  menu    MenuItem[]
+}
+
+model MenuItem {
+  id           String     @id @default(cuid())
+  restaurantId String
+  name         String
+  price        Int
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+}
+
+model Order {
+  id              String   @id @default(cuid())
+  userId          String
+  deliveryAddress String
+  phone           String
+  total           Int
+  status          String
+  createdAt       DateTime @default(now())
+  user            User     @relation(fields: [userId], references: [id])
+}
+
+model DeliveryPartner {
+  id             String @id @default(cuid())
+  name           String
+  phone          String
+  bankAccount    String
+  ifsc           String
+  drivingLicence String
+  selfieUrl      String
+}

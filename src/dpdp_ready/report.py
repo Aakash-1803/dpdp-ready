@@ -1,0 +1,152 @@
+"""Terminal, JSON and HTML output."""
+import html
+import json
+import os
+import sys
+from collections import Counter
+from datetime import date
+
+from . import __version__
+from .checks import grade
+
+DISCLAIMER = ("dpdp-ready is a static-analysis helper. It finds likely gaps from code patterns and "
+              "can miss things or flag false positives. It is not legal advice.")
+
+_C = {"critical": "\033[1;97;41m", "high": "\033[1;31m", "medium": "\033[1;33m", "low": "\033[36m",
+      "dim": "\033[2m", "b": "\033[1m", "g": "\033[1;32m", "r": "\033[0m"}
+
+
+def _c(key, text, color):
+    return f"{_C[key]}{text}{_C['r']}" if color else text
+
+
+def terminal(facts, findings, sc, color=None, verbose=False):
+    if color is None:
+        color = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+    out = []
+    p = out.append
+    p(_c("b", f"\ndpdp-ready {__version__}", color) + _c("dim", f"  scanning {facts.root}", color))
+    p(_c("dim", f"{facts.files_scanned} files · {facts.all_fields} schema fields · "
+                f"{len(facts.fields)} personal-data fields · stack: {', '.join(sorted(facts.stack)) or 'unknown'}", color))
+    p("")
+    if facts.fields:
+        p(_c("b", "Personal data found", color))
+        by = Counter((f.label, f.sensitivity) for f in facts.fields)
+        for (label, sens), n in sorted(by.items(), key=lambda x: ("high", "medium", "low").index(x[0][1])):
+            p(f"  {'●' if sens == 'high' else '○'} {label:<24} {n:>3} field{'s' if n > 1 else ''}"
+              + _c("dim", f"   {sens}", color))
+        p("")
+    counts = Counter(f.severity for f in findings)
+    p(_c("b", f"Findings ({len(findings)})", color) + "  " + "  ".join(
+        _c(s, f"{counts[s]} {s}", color) for s in ("critical", "high", "medium", "low") if counts[s]))
+    for f in findings:
+        tag = _c(f.severity, f" {f.severity.upper():<8} ", color)
+        p(f"\n{tag} {_c('b', f.title, color)}  " + _c("dim", f.id, color))
+        p(_c("dim", f"  {f.section}", color))
+        ev = f.evidence if verbose else f.evidence[:4]
+        for e in ev:
+            if e:
+                p(f"    → {e}")
+        if not verbose and len(f.evidence) > 4:
+            p(_c("dim", f"    … {len(f.evidence) - 4} more (use --verbose or the HTML report)", color))
+        p(f"  Fix: {f.fix}")
+    p("")
+    col = "g" if sc >= 85 else "medium" if sc >= 60 else "high"
+    p(_c("b", "DPDP readiness: ", color) + _c(col, f"{sc}/100 · {grade(sc)}", color))
+    p(_c("dim", DISCLAIMER, color))
+    return "\n".join(out)
+
+
+def to_dict(facts, findings, sc):
+    return {
+        "tool": "dpdp-ready", "version": __version__, "date": date.today().isoformat(),
+        "root": facts.root, "score": sc, "grade": grade(sc),
+        "summary": {"files": facts.files_scanned, "schema_fields": facts.all_fields,
+                    "personal_data_fields": len(facts.fields), "stack": sorted(facts.stack)},
+        "personal_data": [{"field": f"{f.model}.{f.name}", "category": f.category, "label": f.label,
+                           "sensitivity": f.sensitivity, "protected": f.protected,
+                           "location": f"{f.file}:{f.line}"} for f in facts.fields],
+        "third_parties": facts.third_parties,
+        "findings": [f.__dict__ for f in findings],
+        "disclaimer": DISCLAIMER,
+    }
+
+
+def to_json(facts, findings, sc):
+    return json.dumps(to_dict(facts, findings, sc), indent=2, ensure_ascii=False)
+
+
+SEV_COL = {"critical": "#e5484d", "high": "#f76b15", "medium": "#ffb224", "low": "#3e9bf5"}
+
+
+def to_html(facts, findings, sc):
+    e = html.escape
+    d = to_dict(facts, findings, sc)
+    counts = Counter(f.severity for f in findings)
+    ring = SEV_COL["low"] if sc >= 85 else SEV_COL["medium"] if sc >= 60 else SEV_COL["critical"]
+    by_cat = Counter((f.label, f.sensitivity) for f in facts.fields)
+    chips = "".join(
+        f'<span class="chip {s}">{e(l)} <b>{n}</b></span>'
+        for (l, s), n in sorted(by_cat.items(), key=lambda x: ("high", "medium", "low").index(x[0][1])))
+    rows = "".join(
+        f"<tr><td><code>{e(f.model)}.{e(f.name)}</code></td><td>{e(f.label)}</td>"
+        f'<td><span class="dot {f.sensitivity}"></span>{f.sensitivity}</td>'
+        f"<td>{'✓' if f.protected else '—'}</td><td class=loc>{e(f.file)}:{f.line}</td></tr>"
+        for f in facts.fields)
+    cards = []
+    for f in findings:
+        ev = "".join(f"<li><code>{e(x)}</code></li>" for x in f.evidence if x)
+        cards.append(f"""
+<article class="finding" style="--c:{SEV_COL[f.severity]}">
+  <header><span class="sev">{f.severity}</span><h3>{e(f.title)}</h3><span class="id">{f.id}</span></header>
+  <p class="sec">{e(f.section)}</p>
+  <p>{e(f.why)}</p>
+  {'<ul class="ev">' + ev + '</ul>' if ev else ''}
+  <p class="fix"><b>Fix</b> {e(f.fix)}</p>
+  <p class="pen">Maximum penalty band: {e(f.penalty)}</p>
+</article>""")
+    tp = "".join(f"<li>{e(k)} <span class=loc>{e(v)}</span></li>" for k, v in sorted(facts.third_parties.items()))
+    pills = "".join(f'<span class="pill" style="--c:{SEV_COL[s]}">{counts[s]} {s}</span>'
+                    for s in ("critical", "high", "medium", "low") if counts[s])
+    name = os.path.basename(facts.root.rstrip("/")) or facts.root
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DPDP readiness · {e(name)}</title>
+<style>
+:root{{--bg:#0b1020;--card:#121a30;--line:#22305a;--fg:#e8ecf8;--mut:#93a0c4}}
+*{{box-sizing:border-box}}body{{margin:0;font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}}
+.wrap{{max-width:1040px;margin:0 auto;padding:40px 24px 80px}}
+.top{{display:flex;gap:32px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:28px}}
+.ring{{--p:{sc};width:150px;height:150px;border-radius:50%;background:conic-gradient({ring} calc(var(--p)*1%),#1c2647 0);display:grid;place-items:center;flex:none}}
+.ring div{{width:122px;height:122px;border-radius:50%;background:var(--bg);display:grid;place-items:center;text-align:center}}
+.ring b{{font-size:40px;line-height:1}}.ring span{{font-size:12px;color:var(--mut)}}
+h1{{margin:0 0 6px;font-size:28px}}h2{{margin:40px 0 14px;font-size:19px}}
+.meta{{color:var(--mut);font-size:14px}}.pill{{display:inline-block;margin:10px 8px 0 0;padding:4px 10px;border-radius:99px;border:1px solid var(--c);color:var(--c);font-weight:600;font-size:13px}}
+.chip{{display:inline-block;margin:0 8px 8px 0;padding:6px 12px;border-radius:8px;background:var(--card);border:1px solid var(--line);font-size:14px}}
+.chip.high{{border-color:#5a2230}}.chip b{{margin-left:6px}}
+table{{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:14px}}
+th,td{{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}}th{{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}}
+.loc{{color:var(--mut);font-family:ui-monospace,monospace;font-size:12px}}code{{font-family:ui-monospace,SFMono-Regular,monospace;font-size:13px}}
+.dot{{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}}.dot.high{{background:#e5484d}}.dot.medium{{background:#ffb224}}.dot.low{{background:#3e9bf5}}
+.finding{{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:18px 20px;margin:0 0 14px}}
+.finding header{{display:flex;gap:12px;align-items:center;flex-wrap:wrap}}.finding h3{{margin:0;font-size:17px;flex:1}}
+.sev{{background:var(--c);color:#0b1020;font-weight:700;font-size:11px;text-transform:uppercase;padding:3px 8px;border-radius:6px}}
+.id{{color:var(--mut);font-size:12px;font-family:ui-monospace,monospace}}.sec{{color:var(--c);margin:6px 0 4px;font-weight:600;font-size:14px}}
+.ev{{margin:8px 0;padding-left:18px;color:var(--mut)}}.fix{{background:#0e1630;border-radius:8px;padding:10px 12px}}.fix b{{color:#46c37b;margin-right:6px}}
+.pen{{color:var(--mut);font-size:13px;margin:8px 0 0}}ul.tp li{{margin:4px 0}}
+footer{{margin-top:44px;color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding-top:16px}}
+</style></head><body><div class="wrap">
+<section class="top">
+  <div class="ring"><div><div><b>{sc}</b><br><span>out of 100</span></div></div></div>
+  <div><h1>DPDP readiness: {e(grade(sc))}</h1>
+  <div class="meta">{e(name)} · scanned {d['date']} · {facts.files_scanned} files · {len(facts.fields)} personal-data fields · stack: {e(', '.join(sorted(facts.stack)) or 'unknown')}</div>
+  <div>{pills}</div></div>
+</section>
+<h2>Personal data in this project</h2>
+<div>{chips or '<p class=meta>No personal-data fields detected.</p>'}</div>
+{('<table><tr><th>Field</th><th>Type</th><th>Sensitivity</th><th>Protected</th><th>Location</th></tr>' + rows + '</table>') if rows else ''}
+<h2>Findings</h2>
+{''.join(cards) or '<p class=meta>No findings.</p>'}
+{('<h2>Third parties receiving data</h2><ul class="tp">' + tp + '</ul>') if tp else ''}
+<footer>Generated by dpdp-ready {__version__}. Sections refer to the Digital Personal Data Protection Act, 2023 (No. 22 of 2023); penalty bands are the maximums in its Schedule. {e(DISCLAIMER)}</footer>
+</div></body></html>"""

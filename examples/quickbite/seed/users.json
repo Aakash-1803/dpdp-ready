@@ -1,0 +1,6 @@
+[
+  {"fullName": "Test Customer One", "phone": "9876543210", "email": "customer.one@gmail.com",
+   "aadhaarNumber": "4987 1234 5605", "panNumber": "ABCPK1234F", "upiId": "custone@okaxis"},
+  {"fullName": "Test Customer Two", "phone": "9123456780", "email": "customer.two@yahoo.in",
+   "aadhaarNumber": "7361 8205 9477", "panNumber": "BQRPS5678K", "upiId": "custtwo@ybl"}
+]

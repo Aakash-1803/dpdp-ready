@@ -1,0 +1,17 @@
+{
+  "name": "quickbite-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Demo food-delivery backend used to show dpdp-ready. All data is fake.",
+  "type": "module",
+  "dependencies": {
+    "express": "^4.19.2",
+    "@prisma/client": "^5.14.0",
+    "mixpanel": "^0.18.0",
+    "firebase-admin": "^12.1.0",
+    "razorpay": "^2.9.4",
+    "twilio": "^5.0.4",
+    "@sentry/node": "^8.7.0"
+  },
+  "devDependencies": { "prisma": "^5.14.0" }
+}

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dpdp-ready"
+version = "0.1.0"
+description = "Find DPDP Act, 2023 (India) privacy gaps in your codebase: personal data, consent, erasure, security."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+keywords = ["dpdp", "privacy", "india", "compliance", "pii", "static-analysis", "aadhaar"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Security",
+  "Environment :: Console",
+]
+dependencies = []
+
+[project.scripts]
+dpdp-ready = "dpdp_ready.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
