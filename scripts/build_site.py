@@ -15,5 +15,5 @@ env = dict(os.environ, PYTHONPATH=os.path.join(ROOT, "src"))
 subprocess.run([sys.executable, "-m", "dpdp_ready", "scan", "examples/quickbite", "--html", "site/sample-report.html"],
                cwd=ROOT, env=env, check=True, stdout=subprocess.DEVNULL)
 p = os.path.join(site, "sample-report.html")
-open(p, "w").write(open(p).read().replace(ROOT + "/", ""))
+open(p, "w", encoding="utf-8").write(open(p, encoding="utf-8").read().replace(ROOT + "/", ""))
 print("site built:", site)

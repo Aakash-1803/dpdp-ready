@@ -76,14 +76,14 @@ def test_demo_project_findings():
 def test_clean_project_scores_well():
     with tempfile.TemporaryDirectory() as d:
         os.makedirs(os.path.join(d, "prisma"))
-        open(os.path.join(d, "prisma", "schema.prisma"), "w").write(
+        open(os.path.join(d, "prisma", "schema.prisma"), "w", encoding="utf-8").write(
             "model User {\n  id String @id\n  email String\n  passwordHash String\n"
             "  panLast4 String?\n}\n"
             "model ConsentRecord {\n  id String @id\n  userId String\n  purpose String\n"
             "  withdrawnAt DateTime?\n}\n")
-        open(os.path.join(d, "privacy-policy.md"), "w").write(
+        open(os.path.join(d, "privacy-policy.md"), "w", encoding="utf-8").write(
             "Privacy notice. Grievance officer: x. गोपनीयता सूचना\n")
-        open(os.path.join(d, "erase.ts"), "w").write(
+        open(os.path.join(d, "erase.ts"), "w", encoding="utf-8").write(
             "export async function eraseUser(id){ await prisma.user.delete({where:{id}}) }\n"
             "// export data for the user: downloadData\n// retention purge job\n// breach runbook\n")
         facts = scan(d)
@@ -95,10 +95,10 @@ def test_cli_json_and_fail_under(capsys, tmp_path):
     out = tmp_path / "r.json"
     rc = main(["scan", DEMO, "--json", str(out), "--fail-under", "50", "--no-color"])
     assert rc == 1
-    data = json.loads(out.read_text())
+    data = json.loads(out.read_text(encoding="utf-8"))
     assert data["score"] < 50 and data["findings"]
     # no full identifier ever appears in the report
-    assert "498712345605" not in out.read_text() and "4987 1234 5605" not in out.read_text()
+    assert "498712345605" not in out.read_text(encoding="utf-8") and "4987 1234 5605" not in out.read_text(encoding="utf-8")
 
 
 def test_generate_notice_hindi(capsys):
