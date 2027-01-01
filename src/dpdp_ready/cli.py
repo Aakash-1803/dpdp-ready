@@ -1,7 +1,8 @@
 import argparse
+import os
 import sys
 
-from . import __version__, checks, generate, report
+from . import __version__, checks, generate, ignore, report
 from .scanner import scan
 
 
@@ -19,24 +20,36 @@ def _write(path, text):
 def _cmd_scan(a):
     facts = scan(a.path, exclude=a.exclude)
     findings = checks.run(facts)
+    ignored = []
+    path = None if a.no_ignore else ignore.find(a.path, a.ignore_file)
+    if path:
+        try:
+            rules = ignore.load(path)
+        except OSError as e:
+            print(f"dpdp-ready: could not read {path}: {e.strerror or e}", file=sys.stderr)
+            return 2
+        findings, ignored = ignore.apply(findings, rules)
+        for fid in sorted(set(rules) - {f.id for f, _ in ignored}):
+            print(f"dpdp-ready: note: {fid} in {os.path.basename(path)} matched no finding "
+                  f"(fixed? you can remove that line)", file=sys.stderr)
     sc = checks.score(findings)
     ok = True
     if a.json == "-":
-        print(report.to_json(facts, findings, sc))
+        print(report.to_json(facts, findings, sc, ignored=ignored))
     else:
-        print(report.terminal(facts, findings, sc, color=False if a.no_color else None, verbose=a.verbose))
+        print(report.terminal(facts, findings, sc, color=False if a.no_color else None, verbose=a.verbose, ignored=ignored))
         if a.json:
-            if _write(a.json, report.to_json(facts, findings, sc)):
+            if _write(a.json, report.to_json(facts, findings, sc, ignored=ignored)):
                 print(f"\nJSON report: {a.json}")
             else:
                 ok = False
     if a.html:
-        if _write(a.html, report.to_html(facts, findings, sc)):
+        if _write(a.html, report.to_html(facts, findings, sc, ignored=ignored)):
             if a.json != "-":
                 print(f"HTML report: {a.html}")
         else:
             ok = False
-    if a.markdown and not _write(a.markdown, report.to_markdown(facts, findings, sc)):
+    if a.markdown and not _write(a.markdown, report.to_markdown(facts, findings, sc, ignored=ignored)):
         ok = False
     if not ok:
         return 2
@@ -82,6 +95,9 @@ def build_parser():
                    help="exit 1 if there is a finding of this severity or worse: critical, high, medium, low (for CI)")
     s.add_argument("--exclude", action="append", default=[], metavar="GLOB",
                    help="skip files or folders matching GLOB, e.g. --exclude 'legacy/*' (repeatable)")
+    s.add_argument("--ignore-file", metavar="FILE",
+                   help="findings to accept, one ID and reason per line (default: .dpdpignore in the scanned folder)")
+    s.add_argument("--no-ignore", action="store_true", help="don't read any ignore file; report every finding")
     s.add_argument("--verbose", "-v", action="store_true", help="show all evidence")
     s.add_argument("--no-color", action="store_true")
     s.set_defaults(func=_cmd_scan)

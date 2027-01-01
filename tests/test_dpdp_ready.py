@@ -197,3 +197,48 @@ def test_generate_writes_files(tmp_path):
         out = tmp_path / "out.txt"
         assert main(["generate", *args, "-o", str(out)]) == 0
         assert out.read_text(encoding="utf-8").strip()
+
+
+def test_dpdpignore_accepts_findings_but_still_lists_them(tmp_path, capsys):
+    root = _mini_project(tmp_path)
+    out = tmp_path / "r.json"
+    main(["scan", str(root), "--json", str(out), "--no-color"])
+    before = json.loads(out.read_text(encoding="utf-8"))
+    assert any(f["id"] == "DPDP-SEC-01" for f in before["findings"])
+
+    (root / ".dpdpignore").write_text(
+        "# reviewed 2027-01\ndpdp-sec-01  column is encrypted by the database (TDE)\nnot-an-id oops\n", encoding="utf-8")
+    capsys.readouterr()
+    assert main(["scan", str(root), "--json", str(out), "--fail-on", "critical", "--no-color"]) == 0
+    captured = capsys.readouterr()
+    after = json.loads(out.read_text(encoding="utf-8"))
+    assert not any(f["id"] == "DPDP-SEC-01" for f in after["findings"])
+    assert after["ignored"] == [{"id": "DPDP-SEC-01", "severity": "critical",
+                                 "title": before_title(before, "DPDP-SEC-01"),
+                                 "reason": "column is encrypted by the database (TDE)"}]
+    assert after["score"] > before["score"]
+    assert "Ignored (1)" in captured.out and "TDE" in captured.out
+    assert "not a finding ID" in captured.err
+
+    # the reason shows up in HTML and Markdown reports too
+    html_out, md_out = tmp_path / "r.html", tmp_path / "r.md"
+    main(["scan", str(root), "--html", str(html_out), "--markdown", str(md_out), "--no-color"])
+    assert "Ignored findings" in html_out.read_text(encoding="utf-8")
+    assert "DPDP-SEC-01" in md_out.read_text(encoding="utf-8") and "TDE" in md_out.read_text(encoding="utf-8")
+
+    # --no-ignore brings everything back
+    assert main(["scan", str(root), "--no-ignore", "--fail-on", "critical", "--no-color"]) == 1
+
+
+def before_title(report, fid):
+    return next(f["title"] for f in report["findings"] if f["id"] == fid)
+
+
+def test_ignore_file_option_and_missing_file(tmp_path, capsys):
+    root = _mini_project(tmp_path)
+    rules = tmp_path / "team-ignores.txt"
+    rules.write_text("DPDP-SEC-01 accepted by legal\nDPDP-XYZ-99 old rule\n", encoding="utf-8")
+    assert main(["scan", str(root), "--ignore-file", str(rules), "--fail-on", "critical", "--no-color"]) == 0
+    assert "DPDP-XYZ-99" in capsys.readouterr().err  # stale rule is pointed out
+    assert main(["scan", str(root), "--ignore-file", str(tmp_path / "nope.txt"), "--no-color"]) == 2
+    assert "could not read" in capsys.readouterr().err

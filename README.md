@@ -115,8 +115,25 @@ Other options:
 | `--fail-under SCORE` | Exit with code 1 if the score is below `SCORE` |
 | `--fail-on SEVERITY` | Exit with code 1 if any finding is `critical`, `high`, `medium` or `low` (that level or worse) |
 | `--verbose` | Show every piece of evidence, not just the first four |
+| `--ignore-file FILE` | Use this ignore file instead of `.dpdpignore` (see below) |
+| `--no-ignore` | Don't read any ignore file; report every finding |
 
-Exit codes: `0` ok, `1` a `--fail-under` / `--fail-on` gate failed, `2` bad folder or a report could not be written.
+Exit codes: `0` ok, `1` a `--fail-under` / `--fail-on` gate failed, `2` bad folder or a report could not be written, or the ignore file could not be read.
+
+### Accepting a finding (`.dpdpignore`)
+
+Sometimes a finding is already handled in a way the scanner can't see, like database-level encryption. Put a
+`.dpdpignore` file in the project root, with one finding ID per line and the reason after it:
+
+```
+# reviewed by the security team, Jan 2027
+DPDP-SEC-01  aadhaar_number is encrypted at rest by the database (TDE)
+DPDP-BRC-01  incident runbook lives in our internal wiki
+```
+
+Ignored findings don't count against the score or trip `--fail-on`, but every report still lists them with their reason,
+so reviewers can see what was accepted and why. If a line no longer matches any finding (because it was fixed),
+dpdp-ready tells you so you can remove it.
 
 ## Use in CI
 
