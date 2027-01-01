@@ -242,3 +242,45 @@ def test_ignore_file_option_and_missing_file(tmp_path, capsys):
     assert "DPDP-XYZ-99" in capsys.readouterr().err  # stale rule is pointed out
     assert main(["scan", str(root), "--ignore-file", str(tmp_path / "nope.txt"), "--no-color"]) == 2
     assert "could not read" in capsys.readouterr().err
+
+
+def _track_project(tmp_path, code, deps=("mixpanel",)):
+    (tmp_path / "package.json").write_text(json.dumps({"dependencies": {d: "1.0.0" for d in deps}}), encoding="utf-8")
+    (tmp_path / "app.js").write_text(code, encoding="utf-8")
+    facts = scan(str(tmp_path))
+    return facts, [f for f in checks.run(facts) if f.id == "DPDP-PRC-02"]
+
+
+def test_personal_data_in_analytics_calls_is_found(tmp_path):
+    code = (
+        'mixpanel.track("signup", { distinct_id: user.id, phone: user.phone });\n'
+        'posthog.identify(user.id, {\n'
+        '  email: user.email,\n'
+        '  plan: "pro",\n'
+        '});\n'
+        'gtag("event", "login", { user_email: u.email });\n'
+    )
+    facts, found = _track_project(tmp_path, code)
+    assert found and found[0].severity == "high"
+    lines = {h["line"] for h in facts.track_hits}
+    assert lines == {1, 2, 6}  # the multi-line posthog call is caught at its first line
+    assert "phone" in found[0].evidence[0] and "email" in found[0].evidence[1]
+
+
+def test_analytics_calls_without_personal_data_are_fine(tmp_path):
+    code = (
+        'mixpanel.track("email_verified", { distinct_id: user.id });\n'    # PII word only inside a string
+        'posthog.capture("otp_sent", { phoneVerified: true });\n'          # a flag about a phone, not the number
+        'mixpanel.people.set({ $email: sha256(user.email) });\n'           # hashed before sending
+        '// mixpanel.track("x", { phone: user.phone })\n'                  # commented out
+    )
+    facts, found = _track_project(tmp_path, code)
+    assert not found and not facts.track_hits
+
+
+def test_generic_track_calls_need_an_analytics_sdk(tmp_path):
+    code = 'shipment.track(order.id, { phone: customer.phone });\n'
+    _, found = _track_project(tmp_path, code, deps=("express",))
+    assert not found   # '.track' on some other object, and no analytics SDK in the project
+    _, found = _track_project(tmp_path, code, deps=("@segment/analytics-next",))
+    assert found

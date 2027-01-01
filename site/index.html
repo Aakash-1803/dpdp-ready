@@ -32,6 +32,7 @@
   <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4m0 4h.01"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol>
   <symbol id="i-seed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/><path d="M9 3v18"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
   <symbol id="i-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
@@ -66,9 +67,9 @@
         <button class="copy" data-copy="install" type="button">copy</button></div>
     </div>
 
-    <div class="card rv" style="--d:.15s" aria-label="Example result: the demo app scores 12 out of 100">
+    <div class="card rv" style="--d:.15s" aria-label="Example result: the demo app scores 4 out of 100">
       <div class="rc-top">
-        <div class="ring" id="ring" data-score="12">
+        <div class="ring" id="ring" data-score="4">
           <svg viewBox="0 0 110 110" aria-hidden="true"><circle class="track" cx="55" cy="55" r="46"/><circle class="val" cx="55" cy="55" r="46"/></svg>
           <div class="num"><span id="ringnum">0</span><small>/ 100</small></div>
         </div>
@@ -76,13 +77,13 @@
       </div>
       <div class="rf rv" style="--d:.35s"><span class="sev crit">crit</span><div>Aadhaar, PAN and bank details stored without encryption<code>prisma/schema.prisma:18 · s.8(5)</code></div></div>
       <div class="rf rv" style="--d:.45s"><span class="sev high">high</span><div>Phone numbers and emails written to logs<code>src/routes/auth.js:10 · s.8(5)</code></div></div>
-      <div class="rf rv" style="--d:.55s"><span class="sev high">high</span><div>No consent records found<code>s.6(1), 6(4), 6(10)</code></div></div>
+      <div class="rf rv" style="--d:.55s"><span class="sev high">high</span><div>Phone number sent to Mixpanel<code>src/routes/wallet.js:11 · s.6(1), 8(2)</code></div></div>
       <div class="rf rv" style="--d:.65s"><span class="sev med">med</span><div>5 third parties may receive personal data<code>Firebase, Mixpanel, Razorpay, Sentry, Twilio</code></div></div>
     </div>
   </section>
 
   <div class="stats rv">
-    <div><b>13</b><span>DPDP obligations checked</span></div>
+    <div><b>14</b><span>DPDP obligations checked</span></div>
     <div><b>₹250 cr</b><span>maximum penalty for security lapses</span></div>
     <div><b>13</b><span>ORMs and schema formats understood</span></div>
     <div><b>0 bytes</b><span>uploaded by the browser demo</span></div>
@@ -96,7 +97,7 @@
   </section>
 
   <section class="sec" id="checks" aria-labelledby="checks-h">
-    <div class="k rv">What it checks</div><h2 id="checks-h" class="rv">13 checks, mapped to the Act</h2>
+    <div class="k rv">What it checks</div><h2 id="checks-h" class="rv">14 checks, mapped to the Act</h2>
     <p class="sub rv">Every finding names the section of the DPDP Act, 2023, the evidence in your code, and a fix you can ship.</p>
     <div class="bento">
       <article class="c big rv"><span class="tag crit">critical · s.8(5)</span><div class="ic"><svg><use href="#i-lock"/></svg></div>
@@ -112,10 +113,11 @@
       <article class="c rv" style="--d:.05s"><span class="tag high">s.8(7), 12</span><div class="ic"><svg><use href="#i-trash"/></svg></div><h3>Erasure</h3><p>Delete-my-data that really deletes, not a soft-delete flag.</p></article>
       <article class="c rv" style="--d:.1s"><span class="tag med">s.8(7)(a)</span><div class="ic"><svg><use href="#i-clock"/></svg></div><h3>Retention</h3><p>A purge job, so data isn't kept forever.</p></article>
       <article class="c rv" style="--d:.15s"><span class="tag med">s.8(2), 11</span><div class="ic"><svg><use href="#i-share"/></svg></div><h3>Third parties</h3><p>Analytics, SMS, payments and AI SDKs that receive data.</p></article>
+      <article class="c wide rv" style="--d:.05s"><span class="tag high">s.6(1), 8(2)</span><div class="ic"><svg><use href="#i-send"/></svg></div><h3>Data sent to analytics</h3><p>Phones and emails passed into Mixpanel, PostHog or GA tracking calls.</p></article>
       <article class="c rv"><span class="tag crit">s.9</span><div class="ic"><svg><use href="#i-child"/></svg></div><h3>Children's data</h3><p>Parental consent, and no tracking or targeted ads.</p></article>
       <article class="c rv" style="--d:.05s"><span class="tag med">s.8(9), 13</span><div class="ic"><svg><use href="#i-chat"/></svg></div><h3>Grievance contact</h3><p>Someone users can reach about their data.</p></article>
-      <article class="c rv" style="--d:.1s"><span class="tag low">s.11</span><div class="ic"><svg><use href="#i-down"/></svg></div><h3>Data access</h3><p>A summary of a user's data and who it was shared with.</p></article>
-      <article class="c rv" style="--d:.15s"><span class="tag low">s.8(6)</span><div class="ic"><svg><use href="#i-alert"/></svg></div><h3>Breach response</h3><p>A runbook for telling the Board and affected users.</p></article>
+      <article class="c wide rv" style="--d:.1s"><span class="tag low">s.11</span><div class="ic"><svg><use href="#i-down"/></svg></div><h3>Data access</h3><p>A summary of a user's data and who it was shared with.</p></article>
+      <article class="c wide rv" style="--d:.15s"><span class="tag low">s.8(6)</span><div class="ic"><svg><use href="#i-alert"/></svg></div><h3>Breach response</h3><p>A runbook for telling the Board and affected users.</p></article>
     </div>
   </section>
 

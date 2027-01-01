@@ -25,7 +25,7 @@ Needs Python 3.10 or newer. No other dependencies. Works on Linux, macOS and Win
 **[Try it in your browser](https://aakash-1803.github.io/dpdp-ready/#try)** (runs locally via Pyodide, nothing is uploaded) ·
 **[Sample HTML report](https://aakash-1803.github.io/dpdp-ready/sample-report.html)**
 
-<a href="https://aakash-1803.github.io/dpdp-ready/"><img src="docs/website.png" alt="The dpdp-ready website: headline, install command and an example report card scoring 12 out of 100" width="100%"></a>
+<a href="https://aakash-1803.github.io/dpdp-ready/"><img src="docs/website.png" alt="The dpdp-ready website: headline, install command and an example report card scoring 4 out of 100" width="100%"></a>
 
 <a href="https://aakash-1803.github.io/dpdp-ready/#try"><img src="docs/browser-demo.png" alt="The in-browser demo: pick an example schema, press Scan, and get a readiness score with findings" width="100%"></a>
 
@@ -52,6 +52,7 @@ know where that data even lives in their code.
 | ERA-01/02 | No erasure flow, or soft delete only | s.8(7), 12(3) | up to ₹50 cr |
 | RET-01 | No retention / purge job | s.8(7)(a), 8(8) | up to ₹50 cr |
 | PRC-01 | Third-party SDKs that receive personal data (analytics, SMS, payments, AI...) | s.8(2), 8(7)(b), 11(1)(b) | up to ₹50 cr |
+| PRC-02 | Phone, email or other identifiers passed to analytics or ads calls (Mixpanel, PostHog, Amplitude, GA, Meta Pixel...) | s.6(1), 8(2) | up to ₹50 cr |
 | CHD-01 | Children's data, especially with tracking/ads SDKs | s.9(1), 9(3) | up to ₹200 cr |
 | GRV-01 | No grievance contact | s.8(9), 8(10), 13 | up to ₹50 cr |
 | ACC-01 | No data access / export | s.11(1) | up to ₹50 cr |
@@ -81,14 +82,14 @@ dpdp-ready scan examples/quickbite --html report.html
 ```
 
 ```
-Findings (13)  2 critical  5 high  4 medium  2 low
+Findings (14)  2 critical  6 high  4 medium  2 low
 
  CRITICAL  Sensitive identifiers stored without visible encryption  DPDP-SEC-01
   Section 8(5): reasonable security safeguards
     → prisma/schema.prisma:18  User.aadhaarNumber  (Aadhaar number)
     → prisma/schema.prisma:19  User.panNumber  (PAN)
  ...
-DPDP readiness: 12/100 · High risk
+DPDP readiness: 4/100 · High risk
 ```
 
 ## Generate the fixes
@@ -166,7 +167,7 @@ them could be traced to real code. It is still pattern-based: please open an iss
 
 ## Roadmap
 
-- Data-flow checks (personal data sent to analytics calls)
+- Deeper data-flow checks (personal data passed through variables into SDK calls)
 - More notice languages from the Eighth Schedule
 - VS Code extension
 

@@ -160,6 +160,21 @@ def run(facts):
             "only the fields each one needs.",
             catalog.PENALTY["other"], ev))
 
+    # Personal data passed to analytics / ads calls -> s.6(1) purpose limitation, s.8(2) processors
+    analytics = [t for t in facts.third_parties if t in catalog.ADS_TRACKING]
+    sent = [h for h in facts.track_hits if not h["generic"] or analytics]
+    if sent:
+        F.append(Finding(
+            "DPDP-PRC-02", "high", "Personal data sent to analytics or ads tools",
+            "Section 6(1) and 8(2): only data necessary for the purpose; processors under contract",
+            "Tracking calls pass phone numbers, emails or other identifiers to an analytics or ads SDK. "
+            "Consent covers only the data needed for a stated purpose, and the vendor now holds a copy "
+            "that you must be able to get erased.",
+            "Send an internal user ID instead of contact details. If a vendor truly needs an identifier, "
+            "hash it first, say so in your notice, and cover it in the vendor's data processing terms.",
+            catalog.PENALTY["other"],
+            [f"{h['file']}:{h['line']}  sends {h['what']}" for h in sent[:25]]))
+
     if "children" in sig:
         tracking = [t for t in facts.third_parties if t in catalog.ADS_TRACKING]
         F.append(Finding(

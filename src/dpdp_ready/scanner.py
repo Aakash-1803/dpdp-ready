@@ -55,6 +55,7 @@ class Facts:
     password_fields: list = field(default_factory=list)
     value_hits: list = field(default_factory=list)      # dict(kind, file, line, masked)
     log_hits: list = field(default_factory=list)        # dict(file, line, what)
+    track_hits: list = field(default_factory=list)      # dict(file, line, what, vendor): personal data in analytics calls
     third_parties: dict = field(default_factory=dict)   # label -> manifest file
     signals: dict = field(default_factory=dict)         # name -> (file, line)
     notice_has_indic: bool = False
@@ -294,25 +295,70 @@ def strip_literals(code):
     return _STR.sub(keep, code)
 
 
+def pii_in(code):
+    """Kinds of personal data named by identifiers in a piece of code (string contents ignored)."""
+    found = set()
+    for ident in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", strip_literals(code)):
+        it = tokens(ident)
+        if not it:
+            continue
+        last = it[-1]
+        if last in ("number", "address", "no", "id") and len(it) >= 2:
+            last = it[-2] if it[-2] in LOG_PII else last
+        if last in LOG_PII and not (last == "address" and len(it) >= 2 and it[-2] in ("ip", "mac", "email")):
+            found.add(LOG_PII[last])
+    return found
+
+
 def scan_logs(rel, lines, facts):
     for i, ln in enumerate(lines, 1):
         if not LOG_CALL.search(ln):
             continue
-        call = strip_literals(ln[LOG_CALL.search(ln).start():])
-        toks = set(tokens(call))
-        found = set()
-        for ident in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", call):
-            it = tokens(ident)
-            if not it:
-                continue
-            last = it[-1]
-            if last in ("number", "address", "no", "id") and len(it) >= 2:
-                last = it[-2] if it[-2] in LOG_PII else last
-            if last in LOG_PII and not (last == "address" and len(it) >= 2 and it[-2] in ("ip", "mac", "email")):
-                found.add(LOG_PII[last])
-        hits = sorted(found)
+        call = ln[LOG_CALL.search(ln).start():]
+        toks = set(tokens(strip_literals(call)))
+        hits = sorted(pii_in(call))
         if hits and "mask" not in toks and "redact" not in toks and "masked" not in toks:
             facts.log_hits.append({"file": rel, "line": i, "what": ", ".join(hits), "code": ln.strip()[:140]})
+
+
+# Calls that hand data to analytics, ads or attribution SDKs. Vendor-named calls are certain;
+# the generic ones (.track, .identify, logEvent...) only count when an analytics SDK is a dependency.
+TRACK_VENDOR = re.compile(
+    r"\b(mixpanel(\.people)?\.(track|identify|register|set|set_once)|posthog\.(capture|identify|people\.set)|"
+    r"amplitude\.(track|logEvent|setUserProperties|identify)|clevertap\.(event|onUserLogin|profile)\.push|"
+    r"moengage\.\w+|gtag|fbq|ttq\.(track|identify)|dataLayer\.push|Sentry\.setUser|"
+    r"analytics\(\)\.(logEvent|setUserProperties?)|setUserProperties?)\s*\(")
+TRACK_GENERIC = re.compile(r"\b\w+\.(track|identify|capture|logEvent|people\.set|alias)\s*\(")
+HASHED = {"hash", "hashed", "sha256", "sha", "md5", "mask", "masked", "redact", "redacted", "encrypt", "encrypted"}
+
+
+def _call_text(lines, i, start, limit=12):
+    """The call starting at lines[i][start], joined across lines until its parentheses close."""
+    depth, out = 0, []
+    for j in range(i, min(i + limit, len(lines))):
+        seg = lines[j][start:] if j == i else lines[j]
+        seg_code = _STR.sub(lambda m: '""', seg)  # parentheses inside strings don't count
+        for ch in seg_code:
+            depth += ch == "("
+            depth -= ch == ")"
+        out.append(seg)
+        if depth <= 0 and "(" in "".join(out):
+            break
+    return " ".join(out)
+
+
+def scan_tracking(rel, lines, facts):
+    for i, ln in enumerate(lines):
+        m = TRACK_VENDOR.search(ln) or TRACK_GENERIC.search(ln)
+        if not m or ln.lstrip().startswith(("//", "#", "*", "import ", "from ")):
+            continue
+        call = _call_text(lines, i, m.start())
+        if set(tokens(strip_literals(call))) & HASHED:
+            continue
+        hits = sorted(pii_in(call))
+        if hits:
+            facts.track_hits.append({"file": rel, "line": i + 1, "what": ", ".join(hits),
+                                     "generic": not TRACK_VENDOR.search(ln), "code": ln.strip()[:140]})
 
 
 HARD_DELETE = re.compile(r"(prisma\.\w+\.delete(Many)?\(|\.destroy\(|DELETE\s+FROM|\.deleteOne\(|\.deleteMany\(|"
@@ -480,6 +526,7 @@ def scan(root: str, exclude=()) -> Facts:
                         facts.fields.append(f)
                 if ext != ".sql" and not TEST_PATH.search(rel.lower()):
                     scan_logs(rel, lines, facts)
+                    scan_tracking(rel, lines, facts)
             low = rel.lower()
             is_test = bool(TEST_PATH.search(low))
             is_changelog = bool(re.search(r"(changelog|release[-_ ]?notes|history)\b", low))
